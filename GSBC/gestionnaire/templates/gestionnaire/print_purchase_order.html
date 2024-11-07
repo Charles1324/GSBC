@@ -107,6 +107,7 @@
                                 </div>
                             </div>
                             
+                            {% if descrip.support_use_fk != None or descrip.other_support_use_fk != None or descrip.laminated_fk or descrip.materiel_fk != None or descrip.preparation_fk != None %}
                             <div id="support_use" class="d-flex" style="font-size: 15px;">
                                 {% if descrip.support_use_fk != None %}
                                 <div>
@@ -138,6 +139,7 @@
                                 </div>
                                 {% endif %}
                             </div>
+                            {% endif %}
                         </div>
                     </div>
                 {% endfor %}
