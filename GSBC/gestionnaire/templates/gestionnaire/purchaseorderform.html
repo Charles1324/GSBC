@@ -54,14 +54,14 @@
 
                 <div>
                     <div class="form-check d-flex align-items-center">
-                        <input class="form-check-input me-2" type="radio" name="kind" id="rdv" value="appointment" {% if purchase_order.kind_fk.name == "appointment" %}checked{% endif %} {% if method == "view" %}disabled{% endif %}>
+                        <input class="form-check-input me-2" type="radio" name="kind" id="rdv" value="appointment" {% if purchase_order.kind_fk.name == "appointment" or purchase_order.kind == "appointment" %}checked{% endif %} {% if method == "view" %}disabled{% endif %}>
                         <label class="form-check-label me-2" for="rdv">Rendez-vous</label>
                         <div class="col-md-7">
                             <input type="date" class="form-control" id="appointment_date" name="appointment_date" value="{{ appointment_date }}" {% if method == "view" %}disabled{% endif %}>
                         </div>
                     </div>
                     <div class="form-check d-flex align-items-center">
-                        <input class="form-check-input me-2" type="radio" name="kind" id="deliv" value="delivery" {% if purchase_order.kind_fk.name == "delivery" or purchase_order.kind_fk.name != "appointment" %}checked{% endif %} {% if method == "view" %}disabled{% endif %}>
+                        <input class="form-check-input me-2" type="radio" name="kind" id="deliv" value="delivery" {% if purchase_order.kind_fk.name == "delivery" or purchase_order.kind == "delivery" %}checked{% endif %} {% if method == "view" %}disabled{% endif %}>
                         <label class="form-check-label me-2" for="deliv">Livraison</label>
                         <div class="col-md-7">
                             <input type="date" class="form-control" id="delivery_date" name="delivery_date" value="{{ delivery_date }}" {% if method == "view" %}disabled{% endif %}>
@@ -215,7 +215,7 @@
                             <select class="form-select" name="made_by" id="made_by" {% if method == "view" %}disabled{% endif %}>
                                 <option value="0">...</option>
                                 {% for mb in all_user %}
-                                <option value="{{ mb.id }}" {% if purchase_order.made_by_fk.first_name == mb.first_name and purchase_order.made_by_fk.last_name == mb.last_name %}selected{% endif %}>{{ mb.first_name }} {{ mb.last_name }}</option>
+                                <option value="{{ mb.id }}" {% if purchase_order.made_by_fk.first_name == mb.first_name and purchase_order.made_by_fk.last_name == mb.last_name or purchase_order.made_by.id == mb.id %}selected{% endif %}>{{ mb.first_name }} {{ mb.last_name }}</option>
                                 {% endfor %}
                             </select>
                         </div>
@@ -225,7 +225,7 @@
                             <select class="form-select" name="prepare_by" id="prepare_by" {% if method == "view" %}disabled{% endif %}>
                                 <option value="0">...</option>
                                 {% for pre in all_user %}
-                                <option value="{{ pre.id }}" {% if purchase_order.prepare_by_fk.first_name == pre.first_name and purchase_order.prepare_by_fk.last_name == pre.last_name %}selected{% endif %}>{{ pre.first_name }} {{ pre.last_name }}</option>
+                                <option value="{{ pre.id }}" {% if purchase_order.prepare_by_fk.first_name == pre.first_name and purchase_order.prepare_by_fk.last_name == pre.last_name or purchase_order.prepare_by.id == pre.id %}selected{% endif %}>{{ pre.first_name }} {{ pre.last_name }}</option>
                                 {% endfor %}
                             </select>
                         </div>
@@ -235,14 +235,14 @@
                             <select class="form-select" name="advised_by" id="advised_by" {% if method == "view" %}disabled{% endif %}>
                                 <option value="0">...</option>
                                 {% for advi in all_user %}
-                                <option value="{{ advi.id }}" {% if purchase_order.advised_by_fk.first_name == advi.first_name and purchase_order.advised_by_fk.last_name == advi.last_name %}selected{% endif %}>{{ advi.first_name }} {{ advi.last_name }}</option>
+                                <option value="{{ advi.id }}" {% if purchase_order.advised_by_fk.first_name == advi.first_name and purchase_order.advised_by_fk.last_name == advi.last_name or purchase_order.advised_by.id == advi.id %}selected{% endif %}>{{ advi.first_name }} {{ advi.last_name }}</option>
                                 {% endfor %}
                             </select>
                         </div>
                         
                         <div>
                             <label for="advised_date" class="form-label mb-0">Date</label>
-                            <input type="date" class="form-control h-0" id="advised_date" name="advised_date" value="{{ advised_date }}" {% if method == "view" %}disabled{% endif %}>
+                            <input type="date" class="form-control h-0" id="advised_date" name="advised_date" value="{{ purchase_order.advised_date }}" {% if method == "view" %}disabled{% endif %}>
                         </div>
                     </div>
                 </div>

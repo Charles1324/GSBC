@@ -271,22 +271,18 @@ def verifie_purchase_order_info(request):
                     "unit_price" : unit_prices[i],
                     "subtotal" : subtotals[i],
                     "description" : descrip,
-                    "support" : get_info(Supports, supports[i]),
-                    "other_support" : get_info(Supports, other_supports[i]),
-                    "material" : get_info(Material, materials[i]),
-                    "laminated" : get_info(Laminated, laminates[i]),
-                    "preparation" : get_info(Preparation, preparations[i]),
+                    "support_use_fk" : get_info(Supports, supports[i]),
+                    "other_support_use_fk" : get_info(Supports, other_supports[i]),
+                    "materiel_fk" : get_info(Material, materials[i]),
+                    "laminated_fk" : get_info(Laminated, laminates[i]),
+                    "preparation_fk" : get_info(Preparation, preparations[i]),
                 })
 
             i += 1
 
-        data = {
-            "my_user" : request.user,
-            "purchase_order_id" : purchase_order_id,
-            "state" : state,
-            "states" : State.objects.all,
-            "reception" : reception_date,
-            "impression" : impression,
+        purchase_order = {
+            "order_id" : purchase_order_id,
+            "state_fk" : state,
             "kind" : kind,
             "appointment_date" : appointment_date,
             "delivery_date" : delivery_date,
@@ -294,22 +290,31 @@ def verifie_purchase_order_info(request):
             "responsible" : responsible,
             "email" : email,
             "phone" : phone,
-            "orderNumber" : orderNumber,
+            "order_number" : orderNumber,
             "specification" : specification,
-            "supports" : Supports.objects.all,
-            "laminates" : Laminated.objects.all,
-            "materials" : Material.objects.all,
-            "preparations" : Preparation.objects.all,
             "info_by" : info_by,
             "made_by" : made_by,
             "prepare_by" : prepare_by,
             "advised_by" : advised_by,
             "advised_date" : advised_date,
-            "all_user" : AuthUser.objects.all,
-            "all_verification" : True if state.state_id == 9 else False,
             "deposit" : deposit,
             "invoice_number" : invoice_number,
             "total" : total,
+        }
+
+        data = {
+            "my_user" : request.user,
+            "purchase_order" : purchase_order,
+            "purchase_order_id" : purchase_order_id,
+            "reception" : reception_date,
+            "impression" : impression,
+            "states" : State.objects.all,
+            "supports" : Supports.objects.all,
+            "laminates" : Laminated.objects.all,
+            "materials" : Material.objects.all,
+            "preparations" : Preparation.objects.all,
+            "all_user" : AuthUser.objects.all,
+            "all_verification" : True if state.state_id == 9 else False,
             "images" : images,
             "descriptions" : all_descriptions
         }
@@ -325,11 +330,13 @@ def verifie_purchase_order_info(request):
             return render(request, "gestionnaire/purchaseorderform.html", data)
 
 
+        descriptions_id = [x for x in descriptions_id if x != "0"]
+
         if descriptions_id == []:
             create_purchase_order(data)
             messages.success(request, "Bon de commande créer avec succès.")
         else:
-            update_purchase_order(data, request.POST["purchase_order_id"])
+            update_purchase_order(data, purchase_order_id)
             messages.success(request, "Le bon de commande a été mise à jour avec succès.")
 
     return redirect("home_all_purchase_order")

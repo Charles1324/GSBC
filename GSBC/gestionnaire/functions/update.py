@@ -7,26 +7,26 @@ from .create import create_descriptions
 def update_purchase_order(data, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
 
-    purchase_order.state_fk = data["state"]
+    purchase_order.state_fk = data["purchase_order"]["state_fk"]
     purchase_order.impression = convert_to_datetime(data["impression"])
-    purchase_order.kind_fk = Kind.objects.get(name=data["kind"])
-    purchase_order.appointment_date = convert_to_datetime(data["appointment_date"])
-    purchase_order.delivery_date = convert_to_datetime(data["delivery_date"])
-    purchase_order.customer = data["customer"]
-    purchase_order.responsible = data["responsible"]
-    purchase_order.email = data["email"]
-    purchase_order.phone = data["phone"]
-    purchase_order.order_number = data["orderNumber"]
-    purchase_order.specification = data["specification"]
-    purchase_order.info_by_fk = data["info_by"]
-    purchase_order.made_by_fk = data["made_by"]
-    purchase_order.prepare_by_fk = data["prepare_by"]
+    purchase_order.kind_fk = Kind.objects.get(name=data["purchase_order"]["kind"])
+    purchase_order.appointment_date = convert_to_datetime(data["purchase_order"]["appointment_date"])
+    purchase_order.delivery_date = convert_to_datetime(data["purchase_order"]["delivery_date"])
+    purchase_order.customer = data["purchase_order"]["customer"]
+    purchase_order.responsible = data["purchase_order"]["responsible"]
+    purchase_order.email = data["purchase_order"]["email"]
+    purchase_order.phone = data["purchase_order"]["phone"]
+    purchase_order.order_number = data["purchase_order"]["order_number"]
+    purchase_order.specification = data["purchase_order"]["specification"]
+    purchase_order.info_by_fk = data["purchase_order"]["info_by"]
+    purchase_order.made_by_fk = data["purchase_order"]["made_by"]
+    purchase_order.prepare_by_fk = data["purchase_order"]["prepare_by"]
     purchase_order.all_verification = data["all_verification"]
-    purchase_order.deposit = verifie_prices(data["deposit"])
-    purchase_order.invoice_number = data["invoice_number"]
-    purchase_order.total = data["total"]
-    purchase_order.advised_by_fk = data["advised_by"]
-    purchase_order.advised_date = convert_to_datetime(data["advised_date"])
+    purchase_order.deposit = verifie_prices(data["purchase_order"]["deposit"])
+    purchase_order.invoice_number = data["purchase_order"]["invoice_number"]
+    purchase_order.total = data["purchase_order"]["total"]
+    purchase_order.advised_by_fk = data["purchase_order"]["advised_by"]
+    purchase_order.advised_date = convert_to_datetime(data["purchase_order"]["advised_date"])
 
     purchase_order.save()
 
@@ -48,21 +48,24 @@ def update_descriptions(descriptions, purchase_order):
     all_id_update_description_purchase_order = []
 
     for description in descriptions:
-        if description["description_id"] == 0:
+        if description["description_id"] == "0":
             create_descriptions(purchase_order.order_id, description)
         else:
             all_id_update_description_purchase_order.append(int(description["description_id"]))
 
+            print("*******************************")
+            print(description["description_id"])
+            print("*******************************")
             description_to_update = OrderDescription.objects.get(description_id=description["description_id"])
             description_to_update.quantity = description["quantity"]
             description_to_update.unit_price = verifie_prices(description["unit_price"])
             description_to_update.subtotal = verifie_prices(description["subtotal"])
             description_to_update.description = description["description"]
-            description_to_update.support_use_fk = description["support"]
-            description_to_update.other_support_use_fk = description["other_support"]
-            description_to_update.materiel_fk = description["material"]
-            description_to_update.laminated_fk = description["laminated"]
-            description_to_update.preparation_fk = description["preparation"]
+            description_to_update.support_use_fk = description["support_use_fk"]
+            description_to_update.other_support_use_fk = description["other_support_use_fk"]
+            description_to_update.materiel_fk = description["materiel_fk"]
+            description_to_update.laminated_fk = description["laminated_fk"]
+            description_to_update.preparation_fk = description["preparation_fk"]
 
             description_to_update.save()
 
