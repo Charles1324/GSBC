@@ -1,0 +1,47 @@
+{% extends "gestionnaire/base.html" %}
+{% load static %}
+
+{% block title %}Paramètre des méthodes de préparations{% endblock %}
+
+{% block content %}
+    <section id="header_bc">
+        <div id="errorRegisterDj" class="d-flex justify-content-center">
+            {% for message in messages %}
+            <div class="alert box-alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} mb-0 d-flex align-items-center justify-content-between" style="width: 30vw;" role="alert">
+                <div>
+                    <strong>Message : </strong> {{ message }}
+                </div>
+                <button type="button" class="close btn btn-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" onclick="closeNotifRegister()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div>
+            <h2>Paramètre des méthodes de préparations</h2>
+            <a class="btn btn-dark" href="/setting/">Retour</a>
+            <a class="btn btn-success" href="{% url 'create_preparation' %}">Ajouter une nouvelle méthode de préparation</a>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Nom de la méthode de préparation</th>
+                        <th scope="col">Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prepare in preparations %}
+                        <tr>
+                            <td scope="row">{{ prepare.name }}</td>
+                            <td scope="row">
+                                <a class="btn btn-success mt-auto btn-sm" href="editpreparation/{{ prepare.prepare_id }}">Éditer</a>
+                                <a class="btn btn-danger mt-auto btn-sm" href="deletepreparation/{{ prepare.prepare_id }}">Supprimer</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+{% endblock %}

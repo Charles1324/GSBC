@@ -1,0 +1,58 @@
+from datetime import datetime
+from django.conf import settings
+import uuid
+import os
+
+# This fonction is use for verifi is a format of price is good and return a price in float format, otherwise the value return y a function is "0".
+# Take 1 argument (1- one price).
+def verifie_prices(price):
+        if "," in price:
+            price = price.replace(",", ".").strip()
+
+        try:
+            return float(price)
+        except:
+            return 0
+        
+
+# This function is use for convert a date in string to datetime format "YYYY-mm-dd" and return this otherwise return None.
+def convert_to_datetime(date):      
+        try:
+            if date == "":
+                return None
+            else:
+                return datetime.strptime(date, "%Y-%m-%d")
+        except ValueError:
+            print("****************************")
+            print("error in convert_to_datetime")
+            print("****************************")
+
+
+# This function is use for calculed a total price and return a price.
+# Take 1 argument (1- All subtotals for one purchase order).
+def calcul_total(subtotals):    
+    total = 0.0
+
+    for subtotal in subtotals:
+        if subtotal != "":
+            total = total + float(subtotal)
+
+    return total
+
+
+def upload_picture(picture):
+    if picture != "":
+        file_extension = os.path.splitext(picture.name)[1]
+        new_filename = f"{uuid.uuid1()}{file_extension}"
+        file_path = os.path.join(settings.MEDIA_ROOT, new_filename)
+
+        try:
+            with open(file_path, "wb") as destination:
+                for chunk in picture.chunks():
+                    destination.write(chunk)
+            
+            return new_filename
+        except:
+            print("Une erreur est survenur lors de l'enregistrement de l'image.")
+    else:
+        return None

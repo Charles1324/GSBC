@@ -1,0 +1,24 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imprimer visuel</title>
+</head>
+<body>
+    {% if purchase_order.image_one != "" %}
+    <img style="width: 100%;" src="{% static 'media/' %}{{ purchase_order.image_one }}" alt="">
+    {% endif %}
+
+    {% if purchase_order.image_two != "" %}
+    <img style="width: 100%;" src="{% static 'media/' %}{{ purchase_order.image_two }}" alt="">
+    {% endif %}
+
+    {% if purchase_order.image_three != "" %}
+    <img style="width: 100%;" src="{% static 'media/' %}{{ purchase_order.image_three }}" alt="">
+    {% endif %}
+
+    <script>window.print()</script>
+</body>
+</html>

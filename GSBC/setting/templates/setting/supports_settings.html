@@ -1,0 +1,55 @@
+{% extends "gestionnaire/base.html" %}
+{% load static %}
+
+{% block title %}Paramètre des supports d'impressions et de découpes{% endblock %}
+
+{% block content %}
+    <section id="header_bc">
+        <div id="errorRegisterDj" class="d-flex justify-content-center">
+            {% for message in messages %}
+            <div class="alert box-alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} mb-0 d-flex align-items-center justify-content-between" style="width: 30vw;" role="alert">
+                <div>
+                    <strong>Message : </strong> {{ message }}
+                </div>
+                <button type="button" class="close btn btn-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" onclick="closeNotifRegister()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div>
+            <h2>Paramètre des supports d'impressions et de découpes</h2>
+            <a class="btn btn-dark" href="/setting/">Retour</a>
+            <a class="btn btn-success" href="{% url 'create_support' %}">Ajouter un nouveau support</a>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Nom du support</th>
+                        <th scope="col">Largeur (En pouce)</th>
+                        <th scope="col">Prix (1 pi<sup>2</sup> à 49 pi<sup>2</sup>)</th>
+                        <th scope="col">Prix (50 pi<sup>2</sup> à 99 pi<sup>2</sup>)</th>
+                        <th scope="col">Prix (100 pi<sup>2</sup> et +)</th>
+                        <th scope="col">Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for support in supports %}
+                        <tr>
+                            <td scope="row">{{ support.name }}</td>
+                            <td scope="row">{{ support.size }}"</td>
+                            <td scope="row">{{ support.price_one|floatformat:2 }} $</td>
+                            <td scope="row">{{ support.price_two|floatformat:2 }} $</td>
+                            <td scope="row">{{ support.price_three|floatformat:2 }} $</td>
+                            <td scope="row">
+                                <a class="btn btn-success mt-auto btn-sm" href="editsupport/{{ support.support_id }}">Éditer</a>
+                                <a class="btn btn-danger mt-auto btn-sm" href="deletesupport/{{ support.support_id }}">Supprimer</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+{% endblock %}

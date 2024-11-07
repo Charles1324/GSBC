@@ -1,0 +1,38 @@
+{% extends "gestionnaire/base.html" %}
+{% load static %}
+
+{% block title %}Paramètre des méthodes de préparations{% endblock %}
+
+{% block content %}
+    <section id="header_bc">
+        <div id="errorRegisterDj" class="d-flex justify-content-center">
+            {% for message in messages %}
+            <div class="alert box-alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} mb-0 d-flex align-items-center justify-content-between" style="width: 30vw;" role="alert">
+                <div>
+                    <strong>Message : </strong> {{ message }}
+                </div>
+                <button type="button" class="close btn btn-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" onclick="closeNotifRegister()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="d-flex justify-content-center align-items-center" style="height: 75vh;">
+            <form method="POST" action="{% if method == 'edit' %}{% url 'update_preparation' %}{% elif method == 'create' %}{% url 'create_preparation' %}{% endif %}" style="width: 25%;">
+                {% csrf_token %}
+                <input type="text" class="form-control h-0" id="id" name="id" value="{{ preparation.prepare_id }}" required readonly hidden>
+                <h2>{% if method == 'edit' %}Modification{% elif method == 'create' %}Ajout{% endif %}</h2>
+                <div class="mb-3 me-2">
+                    <label for="name" class="form-label mb-1">Nom de la méthode de préparation*</label>
+                    <input type="text" class="form-control h-0" id="name" name="name" value="{{ preparation.name }}" required>
+                </div>
+                <div class="d-flex justify-content-center">
+                    <a class="btn btn-danger me-2" href="/setting/preparations/">Annuler modification</a>
+                    <button type="submit" class="btn btn-success">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+
+    </section>
+{% endblock %}

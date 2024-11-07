@@ -1,0 +1,31 @@
+{% extends "gestionnaire/base.html" %}
+{% load static %}
+
+{% block title %}Paramètres{% endblock %}
+
+{% block content %}
+    <section id="header_bc">
+        <div id="errorRegisterDj" class="d-flex justify-content-center">
+            {% for message in messages %}
+            <div class="alert box-alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} mb-0 d-flex align-items-center justify-content-between" style="width: 30vw;" role="alert">
+                <div>
+                    <strong>Message : </strong> {{ message }}
+                </div>
+                <button type="button" class="close btn btn-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" onclick="closeNotifRegister()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div>
+            <h2>Paramètres</h2>
+            <a class="btn btn-outline-dark" href="supports/">Support d'impressions et de découpes</a>
+            <a class="btn btn-outline-dark" href="laminated/">Laminés</a>
+            <a class="btn btn-outline-dark" href="materials/">Matériels</a>
+            <a class="btn btn-outline-dark" href="preparations/">Préparation</a>
+            <a class="btn btn-outline-dark" href="users/">Gestion des utilisateurs</a>
+        </div>
+
+    </section>
+{% endblock %}

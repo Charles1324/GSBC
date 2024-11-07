@@ -1,0 +1,407 @@
+from datetime import datetime
+from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.core.paginator import Paginator
+
+from .models import *
+
+from gestionnaire.functions.update import update_purchase_order
+from gestionnaire.functions.create import create_purchase_order
+from gestionnaire.functions.others import calcul_total
+
+from django.conf import settings
+import os
+
+ORDER_CANCEL_FK = 7
+ORDER_FINISH_FK = 8
+PAGE_SIZE = 13
+
+# This view show all purchase order. (Show a basic information about a purchase order)
+@login_required
+def show_all_purchase_order(request, customer=None):
+    page_number = request.GET.get("page", 1)
+
+    base_query = PurchaseOrder.objects.all().exclude(state_fk=ORDER_CANCEL_FK).exclude(state_fk=ORDER_FINISH_FK).order_by("-order_id")
+
+    if customer != None:
+        base_query = base_query.filter(customer__icontains=customer)
+
+    paginator = Paginator(base_query, PAGE_SIZE)
+    page_obj = paginator.get_page(page_number)
+
+    data = {"my_user" : request.user, "page_obj" : page_obj, "customer" : customer}
+    return render(request, "gestionnaire/index.html", data)
+
+@login_required
+def search_customer(request):
+    if request.method == "POST":
+        customer = request.POST["customer"]
+        state = request.POST["state"]
+
+        if customer == "":
+            return redirect("home_all_purchase_order")
+
+        if customer != "" and state == "cancel":
+            return redirect("search_cancel_purchase_order", customer)
+        elif customer != "" and state == "finish":
+            return redirect("search_finish_purchase_order", customer)
+        elif customer != "" and state == "":
+            return redirect("search_purchase_order", customer)
+    
+    messages.error(request, "Une erreur est survenue!", {"my_user" : request.user})
+    return redirect("home_all_purchase_order")
+
+
+# This is for show all cancel purchase order.
+# Take 1 argument (1- state to show "finish" or "cancel")
+@login_required
+def show_all_cancel_purchase_order(request, customer=None):
+    page_number = request.POST.get("page", 1)
+
+    show_cancel_order = True
+    show_finish_order = False
+
+    base_query = PurchaseOrder.objects.filter(state_fk=ORDER_CANCEL_FK)
+
+    if customer != None:
+        base_query = base_query.filter(customer__icontains=customer)
+
+    paginator = Paginator(base_query, PAGE_SIZE)
+    page_obj = paginator.get_page(page_number)
+
+    data = {"my_user" : request.user, "page_obj" : page_obj, "show_cancel_order" : show_cancel_order, "show_finish_order" : show_finish_order}
+
+    return render(request, "gestionnaire/index.html", data)
+
+
+# This is for show all cancel purchase order.
+# Take 1 argument (1- state to show "finish" or "cancel")
+@login_required
+def show_all_finish_purchase_order(request, customer=None):
+    page_number = request.POST.get("page", 1)
+
+    show_cancel_order = False
+    show_finish_order = True
+
+    base_query = PurchaseOrder.objects.filter(state_fk=ORDER_FINISH_FK)
+
+    if customer != None:
+        base_query = base_query.filter(customer__icontains=customer)
+
+    paginator = Paginator(base_query, PAGE_SIZE)
+    page_obj = paginator.get_page(page_number)
+
+    data = {"my_user" : request.user, "page_obj" : page_obj, "show_cancel_order" : show_cancel_order, "show_finish_order" : show_finish_order}
+
+    return render(request, "gestionnaire/index.html", data)
+
+
+# This view is use for watch a detail about a purchase order.
+@login_required
+def view_purchase_order(request, purchase_id):
+    purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
+
+    data = {
+            "my_user" : request.user,
+            "purchase_order" : purchase_order,
+            "method" : "view",
+            "states" : State.objects.all(),
+            "reception" : str(purchase_order.order_date),
+            "impression" : str(purchase_order.impression),
+            "appointment_date" : str(purchase_order.appointment_date),
+            "delivery_date" : str(purchase_order.delivery_date),
+            "advised_date" : str(purchase_order.advised_date),
+            "all_user" : AuthUser.objects.all(),
+            "supports" : Supports.objects.all(),
+            "preparations" : Preparation.objects.all(),
+            "materials" : Material.objects.all(),
+            "laminates" : Laminated.objects.all(),
+            "descriptions" : OrderDescription.objects.filter(order_fk=purchase_id)
+        }
+        
+
+    return render(request, "gestionnaire/purchaseorderform.html", data)
+
+
+# This view is for update a purchase order.
+@login_required
+def edit_purchase_order(request, purchase_id):
+    purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
+
+    data = {
+            "my_user" : request.user,
+            "purchase_order" : purchase_order,
+            "method" : "edit",
+            "states" : State.objects.all(),
+            "reception" : str(purchase_order.order_date),
+            "impression" : str(purchase_order.impression),
+            "appointment_date" : str(purchase_order.appointment_date),
+            "delivery_date" : str(purchase_order.delivery_date),
+            "advised_date" : str(purchase_order.advised_date),
+            "all_user" : AuthUser.objects.all(),
+            "supports" : Supports.objects.all(),
+            "preparations" : Preparation.objects.all(),
+            "materials" : Material.objects.all(),
+            "laminates" : Laminated.objects.all(),
+            "descriptions" : OrderDescription.objects.filter(order_fk=purchase_id),
+        }
+    
+    return render(request, "gestionnaire/purchaseorderform.html", data)
+
+
+@login_required
+def delete_image_number(request, purchase_id, no_image):
+    purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
+    image_name = ""
+    if no_image == "one":
+        image_name = str(purchase_order.image_one)
+        purchase_order.image_one = None
+    elif no_image == "two":
+        image_name = str(purchase_order.image_two)
+        purchase_order.image_two = None
+    elif no_image == "three":
+        image_name = str(purchase_order.image_three)
+        purchase_order.image_three = None
+
+    purchase_order.save()
+
+    try:
+        file_path = os.path.join(settings.MEDIA_ROOT, image_name)
+        os.remove(str(file_path))
+    except:
+        messages.error(request, "Une erreur est survenur lors de la tentative de suppression.")
+    
+    return redirect("edit_purchase_order", purchase_id)
+
+
+# This view return the default informations for a new purchase order form.
+@login_required
+def new_purchase_order(request):
+    data = {
+        "my_user" : request.user,
+        "method" : "create",
+        "states" : State.objects.all(),
+        "reception" : str(datetime.today().date()),
+        "supports" : Supports.objects.all(),
+        "laminates" : Laminated.objects.all(),
+        "materials" : Material.objects.all(),
+        "preparations" : Preparation.objects.all(),
+        "all_user" : AuthUser.objects.all(),
+        }
+
+    return render(request, "gestionnaire/purchaseorderform.html", data)
+
+
+# This view verify if the purchase order is valide and return a error if a information is missing.
+@login_required
+def verifie_purchase_order_info(request):
+    if request.method == "POST":
+        def get_info(table, name):
+            if name == "0":
+                return None
+            else:
+                return get_object_or_404(table, name=name)
+            
+        def get_user(user_id):
+            if user_id == "0":
+                return None
+            else:
+                return get_object_or_404(AuthUser, id=user_id)
+            
+        images = ""
+        if request.FILES:
+            image_one = request.FILES.get("image_one", "")
+            image_two = request.FILES.get("image_two", "")
+            image_three = request.FILES.get("image_three", "")
+            images = [
+                image_one,
+                image_two,
+                image_three,
+            ]
+                
+        # Description
+        descriptions_id = request.POST.getlist('id[]')
+        quantities = request.POST.getlist('quantity[]')
+        unit_prices = request.POST.getlist('unit_price[]')
+        subtotals = request.POST.getlist('subtotal[]')
+        descriptions = request.POST.getlist('description[]')
+        supports = request.POST.getlist('support[]')
+        other_supports = request.POST.getlist('other_support[]')
+        laminates = request.POST.getlist("laminate[]")
+        materials = request.POST.getlist("material[]")
+        preparations = request.POST.getlist("preparation[]")
+
+        # Purchase Order
+        purchase_order_id = request.POST["purchase_order_id"]
+        state = get_info(State, name=request.POST["states"])
+        reception_date = request.POST.get("reception", "")
+        impression = request.POST["impression"]
+        kind = request.POST["kind"]
+        appointment_date = request.POST["appointment_date"]
+        delivery_date = request.POST["delivery_date"]
+        customer = request.POST["customer"]
+        responsible = request.POST["responsible"]
+        email = request.POST["email"]
+        phone = request.POST["phone"]
+        orderNumber = request.POST["orderNumber"]
+        specification = request.POST["specification"]
+        info_by = get_user(request.POST["information_by"])
+        made_by = get_user(request.POST["made_by"])
+        prepare_by = get_user(request.POST["prepare_by"])
+        advised_by = get_user(request.POST["advised_by"])
+        advised_date = request.POST["advised_date"]
+        deposit = request.POST["deposit"]
+        invoice_number = request.POST["invoice_number"]
+        total = calcul_total(subtotals)
+        all_descriptions = []
+
+        i = 0
+        for descrip in descriptions:
+            try:
+                id = descriptions_id[i]
+            except IndexError:
+                id = 0
+
+            all_descriptions.append(
+                {
+                    "description_id" : id,
+                    "quantity" : quantities[i],
+                    "unit_price" : unit_prices[i],
+                    "subtotal" : subtotals[i],
+                    "description" : descrip,
+                    "support" : get_info(Supports, supports[i]),
+                    "other_support" : get_info(Supports, other_supports[i]),
+                    "material" : get_info(Material, materials[i]),
+                    "laminated" : get_info(Laminated, laminates[i]),
+                    "preparation" : get_info(Preparation, preparations[i]),
+                })
+
+            i += 1
+
+        data = {
+            "my_user" : request.user,
+            "purchase_order_id" : purchase_order_id,
+            "state" : state,
+            "states" : State.objects.all,
+            "reception" : reception_date,
+            "impression" : impression,
+            "kind" : kind,
+            "appointment_date" : appointment_date,
+            "delivery_date" : delivery_date,
+            "customer" : customer,
+            "responsible" : responsible,
+            "email" : email,
+            "phone" : phone,
+            "orderNumber" : orderNumber,
+            "specification" : specification,
+            "supports" : Supports.objects.all,
+            "laminates" : Laminated.objects.all,
+            "materials" : Material.objects.all,
+            "preparations" : Preparation.objects.all,
+            "info_by" : info_by,
+            "made_by" : made_by,
+            "prepare_by" : prepare_by,
+            "advised_by" : advised_by,
+            "advised_date" : advised_date,
+            "all_user" : AuthUser.objects.all,
+            "all_verification" : True if state.state_id == 9 else False,
+            "deposit" : deposit,
+            "invoice_number" : invoice_number,
+            "total" : total,
+            "images" : images,
+            "descriptions" : all_descriptions
+        }
+        
+        if kind == "appointment" and appointment_date == "":
+            messages.error(request, "Veuillez entrer une date pour le rendez-vous.")
+            return render(request, "gestionnaire/purchaseorderform.html", data)
+        elif kind == "delivery" and delivery_date == "":
+            messages.error(request, "Veuillez entrer une date de livraison.")
+            return render(request, "gestionnaire/purchaseorderform.html", data)
+        elif all_descriptions == []:
+            messages.error(request, "Vous devez entrer la description de la commande.")
+            return render(request, "gestionnaire/purchaseorderform.html", data)
+
+
+        if descriptions_id == []:
+            create_purchase_order(data)
+            messages.success(request, "Bon de commande créer avec succès.")
+        else:
+            update_purchase_order(data, request.POST["purchase_order_id"])
+            messages.success(request, "Le bon de commande a été mise à jour avec succès.")
+
+    return redirect("home_all_purchase_order")
+
+
+# This view is use for cancel a purchase order.
+# Take 1 argument (1- purchase order id).
+@login_required
+def cancel_purchase_order(request, purchase_id):
+    purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
+    purchase_order.state_fk = State.objects.get(state_id=ORDER_CANCEL_FK)
+    purchase_order.save()
+
+    return redirect("home_all_purchase_order")
+
+
+def print_purchase_order(request, purchase_id):
+    purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
+
+    data = {
+            "my_user" : request.user,
+            "purchase_order" : purchase_order,
+            "method" : "view",
+            "states" : State.objects.all(),
+            "reception" : str(purchase_order.order_date),
+            "impression" : str(purchase_order.impression),
+            "appointment_date" : str(purchase_order.appointment_date),
+            "delivery_date" : str(purchase_order.delivery_date),
+            "advised_date" : str(purchase_order.advised_date),
+            "all_user" : AuthUser.objects.all(),
+            "supports" : Supports.objects.all(),
+            "preparations" : Preparation.objects.all(),
+            "materials" : Material.objects.all(),
+            "laminates" : Laminated.objects.all(),
+            "descriptions" : OrderDescription.objects.filter(order_fk=purchase_id)
+        }
+
+    return render(request, "gestionnaire/print_purchase_order.html", data)
+
+
+@login_required
+def print_purchase_order_visuals(request, purchase_id):
+    purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
+
+    data = {
+        "my_user" : request.user,
+        "purchase_order" : purchase_order,
+    }
+
+    return render(request, "gestionnaire/print_purchase_order_visuals.html", data)
+
+
+# SECTION LOGIN/LOGOUT
+def custom_login(request):
+    if request.user.is_authenticated and request.user.is_staff:
+        return redirect('home_all_purchase_order')
+
+    error_message = None
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user = authenticate(request, username=username, password=password)
+        if user is not None and user.is_staff:
+            login(request, user)
+            return redirect('home_all_purchase_order')
+        elif user is not None and user.is_staff is not True:
+            error_message = "Accès non-autorisé"
+        else:
+            error_message = "Nom d'utilisateur ou mot de passe invalide"
+            
+    return render(request, 'registration/login.html', {"my_user" : request.user, 'error_message': error_message})
+
+def custom_logout(request):
+    logout(request)
+    return redirect('login_page')

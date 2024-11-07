@@ -1,0 +1,277 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impression bon de commande</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <!-- Core theme CSS (includes Bootstrap)-->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    <style>
+        @media print{
+            #support_use{
+                background-color: rgb(33, 37, 41)!important;
+                color: white;
+                padding: 5px 15px;
+            }
+
+            #final_verification{
+                border-radius: 5px;
+                border: 1px;
+                border-color: red;
+                border-style: solid;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <section id="header_bc">
+        <div class="mb-4 d-flex justify-content-between">
+            <img style="width: 30%;" src="{% static 'media/images/LOGO_LETTRAGE_DESIGN_FOND_BLANC.svg' %}" alt="logo">
+            <img style="width: 20%;" src="{% static 'media/images/LOGO_PROTEX_FOND_BLANC.svg' %}" alt="logo">
+        </div>
+        <div class="d-flex justify-content-between">
+            <div class="mb-0">
+                <p class="mb-2">État : {{ purchase_order.state_fk.name }}</p>
+            </div>
+            <div class="mb-0">
+                <p class="mb-2">Réception : {{ reception }}</p>
+            </div>
+            <div class="mb-0">
+                <p class="mb-2">Impression : {% if impression == "None" %}____________________{% else %}{{ impression }}{% endif %}</p>
+            </div>
+            <div class="mb-0">
+                {% if purchase_order.kind_fk.name == "appointment" %}
+                    <p class="mb-2">Rendez-vous : {{ appointment_date }}</p>
+                {% else %}
+                    <p class="mb-2">Livraison : {{ delivery_date }}</p>
+                {% endif %}
+            </div>
+        </div>
+    
+        <div class="d-flex justify-content-between">
+            <div class="mb-0 me-2">
+                <p class="mb-2">Client : {{ purchase_order.customer }}</p>
+            </div>
+            <div class="mb-0 me-2">
+                <p class="mb-2">Téléphone : {{ purchase_order.phone }}</p>
+            </div>
+            <div class="mb-0 me-2">
+                <p class="mb-2">Responsable : {% if purchase_order.responsible == "" %}_________________________________________{% else %}{{ purchase_order.responsible }}{% endif %}</p>
+            </div>
+        </div>
+        <div class="d-flex">
+            <div class="mb-0 me-2 w-75">
+                <p class="mb-0">Courriel : {% if purchase_order.email == "" %}________________________________________________________________________________{% else %}{{ purchase_order.email }}{% endif %}</p>
+            </div>
+            <div class="mb-0 me-2 w-25">
+                <p class="mb-0">NO d'ordre : {% if purchase_order.order_number == "" %}_________________{% else %}{{ purchase_order.order_number }}{% endif %}</p>
+            </div>
+        </div>
+    
+        <hr class="border border-dark border-3 opacity-75">
+        
+        <div style="min-height: 47vh;">
+            <div id="descriptonContainer">
+                {% for descrip in descriptions %}
+                    <div class="description-item w-100">
+                        {% if not forloop.first %}
+                        <hr class="border border-dark opacity-75">
+                        {% endif %}
+                        <div>
+                            <div class="d-flex justify-content-between">
+                                <div class="me-2">
+                                    <p class="mb-0">Quantité : {{ descrip.quantity }}</p>
+                                </div>
+    
+                                <div style="width: 65%;">
+                                    <p class="mb-0">Description :</p>
+                                    <p class="mb-1" style="text-align: justify;">{{ descrip.description }}</p>
+                                </div>
+    
+    
+                                <div>
+                                    <div class="me-2">
+                                        <p class="mb-0">Prix unitaire : {{ descrip.unit_price|floatformat:2 }} $</p>
+                                    </div>
+                                    <div class="me-2">
+                                        <p class="mb-0">Sous-total : {{ descrip.subtotal|floatformat:2 }} $</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="support_use" class="d-flex" style="font-size: 15px;">
+                                {% if descrip.support_use_fk != None %}
+                                <div>
+                                    <p class="mb-0">Support : {{ descrip.support_use_fk.name }}</p>
+                                </div>
+                                {% endif %}
+                                {% if descrip.other_support_use_fk != None %}
+                                <h6 class="mb-0 mx-2">|</h6>
+                                <div>
+                                    <p class="mb-0">Autre support : {{ descrip.other_support_use_fk.name }}</p>
+                                </div>
+                                {% endif %}
+                                {% if descrip.laminated_fk != None %}
+                                <h6 class="mb-0 mx-2">|</h6>
+                                <div>
+                                    <p class="mb-0">Laminé : {{ descrip.laminated_fk.name }}</p>
+                                </div>
+                                {% endif %}
+                                {% if descrip.materiel_fk != None %}
+                                <h6 class="mb-0 mx-2">|</h6>
+                                <div>
+                                    <p class="mb-0">Matériel : {{ descrip.materiel_fk.name }}</p>
+                                </div>
+                                {% endif %}
+                                {% if descrip.preparation_fk != None %}
+                                <h6 class="mb-0 mx-2">|</h6>
+                                <div>
+                                    <p class="mb-0">Préparation : {{ descrip.preparation_fk.name }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    
+        <hr class="border border-dark opacity-75">
+    
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex">
+                {% if purchase_order.deposit != "" %}
+                <div title="Prendre note que l'acompte n'est pas déduit du total afficher.">
+                    <p class="mb-0">Acompte : {{ purchase_order.deposit|floatformat:2 }}</p>
+                </div>
+                {% endif %}
+    
+                {% if purchase_order.invoice_number != "" %}
+                <h6 class="mb-0 mx-2">|</h6>
+                <div>
+                    <p class="mb-0">NO facture : {{ purchase_order.invoice_number }}</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="d-flex align-items-end">
+                <h4 class="me-1 mb-2">Total :</h4>
+                <h5 class="mb-2" id="total_price">{{ purchase_order.total|floatformat:2 }} $</h5>
+            </div>
+        </div>
+    
+        <hr class="border border-dark border-3 opacity-75">
+    
+        <div>
+            <div class="w-50 me-4">
+                <p>Spécifications :</p>
+                <p>{% if purchase_order.specification != None %}{{ purchase_order.specification }}{% endif %}</p>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <div class="me-2">
+                    <p>Info : {{ purchase_order.info_by_fk.first_name }} {{purchase_order.info_by_fk.last_name}}</p>
+                </div>
+
+                <div class="me-2">
+                    <p>Esquisse : {% if purchase_order.made_by_fk == None and purchase_order.made_by_fk == None %}_______________________{% else %}{{ purchase_order.made_by_fk.first_name }} {{ purchase_order.made_by_fk.last_name }}{% endif %}</p>
+                </div>
+
+                <div class="me-2">
+                    <p>Préparé : {% if purchase_order.prepare_by_fk == None and purchase_order.prepare_by_fk == None %}_______________________{% else %}{{ purchase_order.prepare_by_fk.first_name }} {{ purchase_order.prepare_by_fk.last_name }}{% endif %}</p>
+                </div>
+                <div class="me-2">
+                    <p>Avisé : {% if purchase_order.advised_by_fk == None and purchase_order.advised_by_fk == None %}_______________________{% else %}{{ purchase_order.advised_by_fk.first_name }} {{ purchase_order.advised_by_fk.last_name }}{% endif %}</p>
+                </div>
+            </div>
+            <div class="d-flex">
+
+                <div>
+                    <label>Date : {% if advised_date == "None" %}_____________________{% else %}{{ advised_date }}{% endif %}</label>
+                </div>
+            </div>
+        </div>
+    
+        <div id="final_verification" class="p-2 rounded mt-3" style="font-size: 13px;">
+            <h5 class="text-center">Vérification finale</h5>
+            <div class="d-flex justify-content-center">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="check_dimension" value="check_dimension" id="check_dimension" {% if purchase_order.all_verification %}checked required{% endif %}>
+                    <label class="form-check-label" for="check_dimension">Vérifier dimensions</label>
+                </div>
+                <h6 class="mb-0 mx-2">|</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="check_annoying_elements" id="check_annoying_elements" {% if purchase_order.all_verification %}checked required{% endif %}>
+                    <label class="form-check-label" for="check_annoying_elements">Vérifier éléments gênants</label>
+                </div>
+                <h6 class="mb-0 mx-2">|</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="customer_approval" id="customer_approval" {% if purchase_order.all_verification %}checked required{% endif %}>
+                    <label class="form-check-label" for="customer_approval" title="Montage/Couleurs/Prix">Approbation du client</label>
+                </div>
+                <h6 class="mb-0 mx-2">|</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="overlap" id="overlap" {% if purchase_order.all_verification %}checked required{% endif %}>
+                    <label class="form-check-label" for="overlap">Overlap</label>
+                </div>
+                <h6 class="mb-0 mx-2">|</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="bleed" id="bleed" {% if purchase_order.all_verification %}checked required{% endif %}>
+                    <label class="form-check-label" for="bleed">Bleed</label>
+                </div>
+                <h6 class="mb-0 mx-2">|</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="quality_picture_and_logo" id="quality_picture_and_logo" {% if purchase_order.all_verification %}checked required{% endif %}>
+                    <label class="form-check-label" for="quality_picture_and_logo">Qualité images et logos</label>
+                </div>
+            </div>
+            <div class="d-flex justify-content-center">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="name_tiles" id="name_tiles" {% if purchase_order.all_verification %}checked required{% endif %}>
+                    <label class="form-check-label" for="name_tiles">Nommer tuiles</label>
+                </div>
+                <h6 class="mb-0 mx-2">|</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="good_material" id="good_material" {% if purchase_order.all_verification %}checked required{% endif %}>
+                    <label class="form-check-label" for="good_material">Bon matériel</label>
+                </div>
+                <h6 class="mb-0 mx-2">|</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="test_print" id="test_print" {% if purchase_order.all_verification %}checked required{% endif %}>
+                    <label class="form-check-label" for="test_print">Test d'impression</label>
+                </div>
+                <h6 class="mb-0 mx-2">|</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="detailed_plan" id="detailed_plan" {% if purchase_order.all_verification %}checked required{% endif %}>
+                    <label class="form-check-label" for="detailed_plan" title="Dimensions/Overlap/Bleed">Plan détaillé</label>
+                </div>
+                <h6 class="mb-0 mx-2">|</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="clear_purchase_order" id="clear_purchase_order" {% if purchase_order.all_verification %}checked required{% endif %}>
+                    <label class="form-check-label" for="clear_purchase_order">Bon de commande clair</label>
+                </div>
+                <h6 class="mb-0 mx-2">|</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="backup_in_right_place" id="backup_in_right_place" {% if purchase_order.all_verification %}checked{% endif %}>
+                    <label class="form-check-label" for="backup_in_right_place" title="Dimensions/Overlap/Bleed">Sauvegarde au bon endroit</label>
+                </div>
+            </div>
+        </div>
+            
+    </section>
+    
+    <script>
+        window.onload = function() {
+            window.print();
+        };
+    </script>
+</body>
+</html>

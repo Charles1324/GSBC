@@ -1,0 +1,53 @@
+{% extends "gestionnaire/base.html" %}
+{% load static %}
+
+{% block title %}Paramètre des utilisateurs{% endblock %}
+
+{% block content %}
+    <section id="header_bc">
+        <div id="errorRegisterDj" class="d-flex justify-content-center">
+            {% for message in messages %}
+            <div class="alert box-alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} mb-0 d-flex align-items-center justify-content-between" style="width: 30vw;" role="alert">
+                <div>
+                    <strong>Message : </strong> {{ message }}
+                </div>
+                <button type="button" class="close btn btn-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" onclick="closeNotifRegister()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div>
+            <h2>Paramètre des utilisateurs</h2>
+            <a class="btn btn-dark" href="/setting/">Retour</a>
+            <a class="btn btn-success" href="{% url 'create_user' %}">Créer un nouvelle utilisateur</a>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Nom d'utilisateur</th>
+                        <th scope="col">Prénom</th>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Superuser</th>
+                        <th scope="col">Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td scope="row">{{ user.username }}</td>
+                            <td scope="row">{{ user.first_name }}</td>
+                            <td scope="row">{{ user.last_name }}</td>
+                            <td scope="row">{% if user.is_superuser %}Oui{% else %}Non{% endif %}</td>
+                            <td scope="row">
+                                <a class="btn btn-success mt-auto btn-sm" href="edituser/{{ user.id }}">Éditer</a>
+                                <a class="btn btn-danger mt-auto btn-sm" href="deleteuser/{{ user.id }}">Supprimer</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+{% endblock %}
