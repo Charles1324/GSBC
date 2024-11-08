@@ -188,7 +188,7 @@
                 </div>
                 
                 <h4 class="me-1">Total :</h4>
-                <h5 id="total_price">{{ purchase_order.total|floatformat:2 }} $</h5>
+                <h5 id="total_price">{% if purchase_order.total %}{{ purchase_order.total|floatformat:2 }}{% else %}0.00{% endif %} $</h5>
             </div>
 
             <hr class="border border-dark border-3 opacity-75">
@@ -564,7 +564,7 @@
                 const valueSelected = statesOptions.value;
                 const verificationFinals = document.querySelectorAll('input[type="checkbox"]')
 
-                if(valueSelected == "Prêt pour impression"){
+                if(valueSelected == "Prêt pour impression" || valueSelected == "Commande terminer" || valueSelected == "Production"){
                     verificationFinals.forEach(input => {
                         input.setAttribute("required", true);
                         input.removeAttribute("disabled");

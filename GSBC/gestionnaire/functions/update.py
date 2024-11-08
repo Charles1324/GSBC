@@ -48,14 +48,11 @@ def update_descriptions(descriptions, purchase_order):
     all_id_update_description_purchase_order = []
 
     for description in descriptions:
-        if description["description_id"] == "0":
+        if description["description_id"] == "0" or description["description_id"] == 0:
             create_descriptions(purchase_order.order_id, description)
         else:
             all_id_update_description_purchase_order.append(int(description["description_id"]))
 
-            print("*******************************")
-            print(description["description_id"])
-            print("*******************************")
             description_to_update = OrderDescription.objects.get(description_id=description["description_id"])
             description_to_update.quantity = description["quantity"]
             description_to_update.unit_price = verifie_prices(description["unit_price"])

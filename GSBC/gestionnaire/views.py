@@ -238,7 +238,10 @@ def verifie_purchase_order_info(request):
         state = get_info(State, name=request.POST["states"])
         reception_date = request.POST.get("reception", "")
         impression = request.POST["impression"]
-        kind = request.POST["kind"]
+        try:
+            kind = request.POST["kind"]
+        except:
+            kind = "delivery"
         appointment_date = request.POST["appointment_date"]
         delivery_date = request.POST["delivery_date"]
         customer = request.POST["customer"]
