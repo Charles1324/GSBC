@@ -29,6 +29,9 @@ urlpatterns = [
     path("printpurchaseorder/<str:purchase_id>", views.print_purchase_order, name='print_purchase_order'),
     path("printpurchaseordervisuals/<str:purchase_id>", views.print_purchase_order_visuals, name='print_purchase_order_visuals'),
 
+    # SOUMISSION
+    path("soumission/", views.soumission, name='soumission'),
+
     # LOGIN
     path('accounts/login/', views.custom_login, name='login_page'),
     path('logout/', views.custom_logout, name='logout'),

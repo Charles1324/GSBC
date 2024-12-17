@@ -51,6 +51,7 @@
                         <th scope="col">ID</th>
                         <th scope="col">Client</th>
                         <th scope="col">Responsable</th>
+                        <th scope="col">Graphiste</th>
                         <th scope="col">État</th>
                         <th scope="col">Type de commande</th>
                         <th scope="col">Date de livraison</th>
@@ -64,6 +65,7 @@
                             <td scope="row">{{ purchase_order.order_id }}</td>
                             <td scope="row">{{ purchase_order.customer }}</td>
                             <td scope="row">{{ purchase_order.responsible }}</td>
+                            <td scope="row">{{ purchase_order.made_by_fk.first_name }} {{ purchase_order.made_by_fk.last_name }}</td>
                             <td scope="row">{{ purchase_order.state_fk.name }}</td>
                             <td scope="row">{{ purchase_order.kind_fk.name_fr }}</td>
                             <td scope="row">{% if purchase_order.kind_fk.name == "appointment" %}{{ purchase_order.appointment_date }}{% else %}{{ purchase_order.delivery_date }}{% endif %}</td>

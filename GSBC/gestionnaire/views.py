@@ -392,6 +392,17 @@ def print_purchase_order_visuals(request, purchase_id):
     return render(request, "gestionnaire/print_purchase_order_visuals.html", data)
 
 
+@login_required
+def soumission(request):
+    data = {
+        "supports" : Supports.objects.all(),
+        "laminates" : Laminated.objects.all(),
+        "materials" : Material.objects.all(),
+    }
+
+    return render(request, "gestionnaire/soumission.html", data)
+
+
 # SECTION LOGIN/LOGOUT
 def custom_login(request):
     if request.user.is_authenticated and request.user.is_staff:
