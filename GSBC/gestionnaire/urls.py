@@ -8,7 +8,8 @@ urlpatterns = [
     # LOGIN
 
     # HOME
-    path("", views.show_all_purchase_order, name='home_all_purchase_order'),
+    path("", views.show_all_personnal_purchase_order, name='home_all_personnal_purchase_order'),
+    path("allpurchaseorder/", views.show_all_purchase_order, name='home_all_purchase_order'),
     path("newpurchaseorder/", views.new_purchase_order, name='new_purchase_order'),
     path("cancelorder/", views.show_all_cancel_purchase_order, name='home_all_cancel_purchase_order'),
     path("finishorder/", views.show_all_finish_purchase_order, name='home_all_finish_purchase_order'),

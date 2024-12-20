@@ -29,6 +29,12 @@
 
             <div>
                 <a href="/newpurchaseorder/" type="submit" class="btn btn-outline-dark">Nouveau bon de commande</a>
+                {% if show_all_order %}
+                    <a href="/" type="submit" class="btn btn-dark">Toutes les commandes</a>
+                {% else %}
+                    <a href="/allpurchaseorder/" type="submit" class="btn btn-outline-dark">Toutes les commandes</a>
+                {% endif %}
+
                 {% if show_cancel_order %}
                     <a href="/" type="submit" class="btn btn-danger">Commandes annulées</a>
                 {% else %}

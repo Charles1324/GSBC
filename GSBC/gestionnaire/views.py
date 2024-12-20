@@ -14,9 +14,34 @@ from gestionnaire.functions.others import calcul_total
 from django.conf import settings
 import os
 
+
 ORDER_CANCEL_FK = 7
 ORDER_FINISH_FK = 8
 PAGE_SIZE = 13
+
+@login_required
+def show_all_personnal_purchase_order(request, customer=None):
+    page_number = request.GET.get("page", 1)
+
+    try:
+        my_user = request.user
+    except:
+        my_user = "*** Error ***"
+        messages.error(request, "Une erreur est survenur lors du chargement de cette page.")
+
+    base_query = PurchaseOrder.objects.all().exclude(state_fk=ORDER_CANCEL_FK).exclude(state_fk=ORDER_FINISH_FK).order_by("-order_id").filter(made_by_fk=my_user.id)
+
+    if customer != None:
+        base_query = base_query.filter(customer__icontains=customer)
+
+    if len(base_query) == 0:
+        return redirect("home_all_purchase_order")
+
+    paginator = Paginator(base_query, PAGE_SIZE)
+    page_obj = paginator.get_page(page_number)
+
+    data = {"my_user" : my_user, "page_obj" : page_obj, "customer" : customer}
+    return render(request, "gestionnaire/index.html", data)
 
 # This view show all purchase order. (Show a basic information about a purchase order)
 @login_required
@@ -31,7 +56,7 @@ def show_all_purchase_order(request, customer=None):
     paginator = Paginator(base_query, PAGE_SIZE)
     page_obj = paginator.get_page(page_number)
 
-    data = {"my_user" : request.user, "page_obj" : page_obj, "customer" : customer}
+    data = {"my_user" : request.user, "page_obj" : page_obj, "customer" : customer, "show_all_order" : True}
     return render(request, "gestionnaire/index.html", data)
 
 @login_required
@@ -342,7 +367,7 @@ def verifie_purchase_order_info(request):
             update_purchase_order(data, purchase_order_id)
             messages.success(request, "Le bon de commande a été mise à jour avec succès.")
 
-    return redirect("home_all_purchase_order")
+    return redirect("home_all_personnal_purchase_order")
 
 
 # This view is use for cancel a purchase order.
@@ -353,7 +378,7 @@ def cancel_purchase_order(request, purchase_id):
     purchase_order.state_fk = State.objects.get(state_id=ORDER_CANCEL_FK)
     purchase_order.save()
 
-    return redirect("home_all_purchase_order")
+    return redirect("home_all_personnal_purchase_order")
 
 
 def print_purchase_order(request, purchase_id):
@@ -406,7 +431,7 @@ def soumission(request):
 # SECTION LOGIN/LOGOUT
 def custom_login(request):
     if request.user.is_authenticated and request.user.is_staff:
-        return redirect('home_all_purchase_order')
+        return redirect('home_all_personnal_purchase_order')
 
     error_message = None
     if request.method == 'POST':
@@ -415,7 +440,7 @@ def custom_login(request):
         user = authenticate(request, username=username, password=password)
         if user is not None and user.is_staff:
             login(request, user)
-            return redirect('home_all_purchase_order')
+            return redirect('home_all_personnal_purchase_order')
         elif user is not None and user.is_staff is not True:
             error_message = "Accès non-autorisé"
         else:
