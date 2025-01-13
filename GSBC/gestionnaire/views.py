@@ -88,7 +88,7 @@ def show_all_cancel_purchase_order(request, customer=None):
     show_cancel_order = True
     show_finish_order = False
 
-    base_query = PurchaseOrder.objects.filter(state_fk=ORDER_CANCEL_FK)
+    base_query = PurchaseOrder.objects.filter(state_fk=ORDER_CANCEL_FK).order_by("order_id")
 
     if customer != None:
         base_query = base_query.filter(customer__icontains=customer)
@@ -110,7 +110,7 @@ def show_all_finish_purchase_order(request, customer=None):
     show_cancel_order = False
     show_finish_order = True
 
-    base_query = PurchaseOrder.objects.filter(state_fk=ORDER_FINISH_FK)
+    base_query = PurchaseOrder.objects.filter(state_fk=ORDER_FINISH_FK).order_by("order_id")
 
     if customer != None:
         base_query = base_query.filter(customer__icontains=customer)

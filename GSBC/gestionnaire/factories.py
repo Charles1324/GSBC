@@ -2,6 +2,7 @@ import factory
 # from django.contrib.auth.models import User
 from django.contrib.auth.hashers import make_password
 from gestionnaire.models import PurchaseOrder, State, Kind, AuthUser
+from django.utils import timezone
 
 class UserFactory(factory.django.DjangoModelFactory):
     class Meta:
@@ -15,7 +16,7 @@ class UserFactory(factory.django.DjangoModelFactory):
     is_superuser = False
     is_staff = False
     is_active = True
-    date_joined = "2010-10-10"
+    date_joined = timezone.now()
 
 
 class PurchaseOrderFactory(factory.django.DjangoModelFactory):
@@ -23,9 +24,9 @@ class PurchaseOrderFactory(factory.django.DjangoModelFactory):
         model = PurchaseOrder
     
     state_fk = 0
-    order_date = "2010-10-10"
+    order_date = timezone.now()
     customer = factory.Faker("first_name")
-    phone = 1234567894
+    phone = factory.Faker("phone_number")
 
 
 class StateFactory(factory.django.DjangoModelFactory):
