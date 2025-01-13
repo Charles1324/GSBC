@@ -203,6 +203,11 @@ class Migration(migrations.Migration):
                 ('description', models.TextField()),
                 ('unit_price', models.FloatField(blank=True, null=True)),
                 ('subtotal', models.FloatField(blank=True, null=True)),
+                ('support_use_fk', models.IntegerField(blank=True, null=True)),
+                ('other_support_use_fk', models.IntegerField(blank=True, null=True)),
+                ('materiel_fk', models.IntegerField(blank=True, null=True)),
+                ('laminated_fk', models.IntegerField(blank=True, null=True)),
+                ('preparation_fk', models.IntegerField(blank=True, null=True)),
             ],
             options={
                 'db_table': 'order_description',
