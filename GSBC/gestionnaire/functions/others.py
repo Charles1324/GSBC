@@ -24,7 +24,7 @@ def convert_to_datetime(date):
                 return datetime.strptime(date, "%Y-%m-%d")
         except ValueError:
             print("****************************")
-            print("error in convert_to_datetime")
+            print("Error in convert_to_datetime")
             print("****************************")
 
 

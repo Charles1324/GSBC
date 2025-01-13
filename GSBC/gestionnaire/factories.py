@@ -1,7 +1,7 @@
 import factory
 # from django.contrib.auth.models import User
 from django.contrib.auth.hashers import make_password
-from gestionnaire.models import PurchaseOrder, State, Kind, AuthUser, OrderDescription
+from gestionnaire.models import PurchaseOrder, State, Kind, AuthUser, OrderDescription, Supports, Laminated, Material, Preparation
 from django.utils import timezone
 
 class UserFactory(factory.django.DjangoModelFactory):
@@ -33,7 +33,7 @@ class StateFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = State
 
-    name = "state test"
+    name = factory.Faker("user_name")
 
 
 class KindFactory(factory.django.DjangoModelFactory):
@@ -49,3 +49,32 @@ class OrderDescriptionFactory(factory.django.DjangoModelFactory):
     
     quantity = 1
     description = factory.Faker("text", max_nb_chars=100)
+
+
+class SupportFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Supports
+    
+    name = factory.Faker("user_name")
+    price_one = 16
+
+
+class LaminatedFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Laminated
+    
+    name = factory.Faker("user_name")
+
+
+class MaterialFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Material
+    
+    name = factory.Faker("user_name")
+
+
+class PreparationFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Preparation
+    
+    name = factory.Faker("user_name")

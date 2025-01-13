@@ -354,9 +354,8 @@ def verifie_purchase_order_info(request):
             messages.error(request, "Veuillez entrer une date de livraison.")
             return render(request, "gestionnaire/purchaseorderform.html", data)
         elif all_descriptions == []:
-            messages.error(request, "Vous devez entrer la description de la commande.")
+            messages.error(request, "Vous devez ajouter au moin une description à la commande.")
             return render(request, "gestionnaire/purchaseorderform.html", data)
-
 
         descriptions_id = [x for x in descriptions_id if x != "0"]
 
@@ -447,6 +446,7 @@ def custom_login(request):
             error_message = "Nom d'utilisateur ou mot de passe invalide"
             
     return render(request, 'registration/login.html', {"my_user" : request.user, 'error_message': error_message})
+
 
 def custom_logout(request):
     logout(request)

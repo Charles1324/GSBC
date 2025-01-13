@@ -1,16 +1,23 @@
 from django.test import TestCase
-from .factories import UserFactory, PurchaseOrderFactory, StateFactory, KindFactory, OrderDescriptionFactory
+from .factories import *
 from django.urls import reverse
+from django.utils import timezone
 
 # Create your tests here.
 class TestGestionnaireViews(TestCase):
     def setUp(self) -> None:
         self.superuser = UserFactory(username="testuser", is_superuser=True, is_staff=True)
+        self.users = UserFactory.create_batch(2)
 
-        self.state = StateFactory()
+        self.states = StateFactory.create_batch(3)
         self.kind = KindFactory()
-        self.purchase_order = PurchaseOrderFactory(state_fk=self.state, kind_fk=self.kind, info_by_fk=self.superuser, all_verification=False)
+        self.purchase_order = PurchaseOrderFactory(state_fk=self.states[0], kind_fk=self.kind, info_by_fk=self.superuser, all_verification=False)
         self.order_description = OrderDescriptionFactory(order_fk=self.purchase_order.order_id)
+
+        self.supports = SupportFactory.create_batch(3)
+        self.laminateds = LaminatedFactory.create_batch(3)
+        self.materials = MaterialFactory.create_batch(3)
+        self.preparations = PreparationFactory.create_batch(3)
     
     def test_view_show_purchase_order(self):
         url = reverse("home_all_personnal_purchase_order")
@@ -64,7 +71,7 @@ class TestGestionnaireViews(TestCase):
         self.assertEqual(response.url, f"/search/{self.purchase_order.customer}/")
 
     
-    def test_view_purchase_order_detail(self):
+    def test_view_detail_purchase_order(self):
         url = reverse("view_purchase_order", kwargs={"purchase_id" : self.purchase_order.order_id})
 
         # Test with no user connected
@@ -75,3 +82,98 @@ class TestGestionnaireViews(TestCase):
         self.client.login(username="testuser", password="1234")
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
+
+
+    def test_view_edit_purchase_order(self):
+        url = reverse("edit_purchase_order", kwargs={"purchase_id" : self.purchase_order.order_id})
+
+        # Test with no user connected
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+
+        # Test with user connected
+        self.client.login(username="testuser", password="1234")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+
+
+    def test_view_new_purchase_order(self):
+        url = reverse("new_purchase_order")
+
+        # Test with no user connected
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+
+        # Test with user connected
+        self.client.login(username="testuser", password="1234")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+
+
+    def test_verifie_purchase_order(self):
+        url = reverse("verifie_purchase_order_info")
+
+        data = {
+            "my_user" : self.users[0],
+            "purchase_order_id" : self.purchase_order.order_id,
+            "reception" : "2025-10-10",
+            "impression" : "2025-10-10",
+            "states" : self.states[0].name,
+            "supports" : self.supports,
+            "laminates" : self.laminateds,
+            "materials" : self.materials,
+            "preparations" : self.preparations,
+            "all_user" : self.users,
+            "all_verification" : True,
+            "order_id" : self.purchase_order.order_id,
+            "state_fk" : self.purchase_order.state_fk,
+            "kind" : self.purchase_order.kind_fk.name,
+            "appointment_date" : "2025-10-10",
+            "delivery_date" : "2025-10-10",
+            "customer" : self.purchase_order.customer,
+            "responsible" : "test",
+            "email" : "test",
+            "phone" : self.purchase_order.phone,
+            "orderNumber" : "test",
+            "specification" : "test",
+            "information_by" : 1,
+            "made_by" : 1,
+            "prepare_by" : 1,
+            "advised_by" : 1,
+            "advised_date" : "2025-10-10",
+            "deposit" : "test",
+            "invoice_number" : "test",
+            "total" : "test",
+            "image_one" : "test.jpg",
+            "image_two" : "test.jpg",
+            "image_three" : "test.jpg",
+            "id[]" : self.order_description.description_id,
+            "quantity[]" : self.order_description.quantity,
+            "unit_price[]" : 2,
+            "subtotal[]" : 2,
+            "description[]" : self.order_description.description,
+            "support[]" : self.supports[0].name,
+            "other_support[]" : self.supports[0].name,
+            "material[]" : self.materials[0].name,
+            "laminate[]" : self.laminateds[0].name,
+            "preparation[]" : self.preparations[0].name,
+        }
+        
+        from django.contrib.messages import get_messages
+
+        # Test with no user connected
+        response = self.client.post(url, data)
+        print("*************************")
+        print(response)
+        print(list(get_messages(response.wsgi_request)))
+        print("*************************")
+        # self.assertEqual(response.status_code, 302)
+
+        # Test with user connected
+        self.client.login(username="testuser", password="1234")
+        response = self.client.post(url, data)
+        print("*************************")
+        print(response)
+        print(list(get_messages(response.wsgi_request)))
+        print("*************************")
+        # self.assertEqual(response.status_code, 200)
