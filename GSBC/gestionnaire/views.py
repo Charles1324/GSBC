@@ -245,6 +245,36 @@ def verifie_purchase_order_info(request):
                 image_two,
                 image_three,
             ]
+        
+        all_check_verifications = {
+            "check_dimension" : False,
+            "check_annoying_elements" : False,
+            "customer_approval" : False,
+            "overlap" : False,
+            "bleed" : False,
+            "quality_picture_and_logo" : False,
+            "name_tiles" : False,
+            "good_material" : False,
+            "test_print" : False,
+            "detailed_plan" : False,
+            "clear_purchase_order" : False,
+            "backup_in_right_place" : False,
+            }
+        
+
+        for verification in all_check_verifications.keys():
+            try:
+                if request.POST[verification]:
+                    all_check_verifications[verification] = True
+            except:
+                all_check_verifications[verification] = False
+
+        print("****************************")
+        for test in all_check_verifications.keys():
+            print(f"{test} = {all_check_verifications[test]}")
+        print("****************************")
+        print(all_check_verifications)
+        print("****************************")
                 
         # Description
         descriptions_id = request.POST.getlist('id[]')
@@ -343,6 +373,7 @@ def verifie_purchase_order_info(request):
             "preparations" : Preparation.objects.all,
             "all_user" : AuthUser.objects.all,
             "all_verification" : True if state.state_id == 9 else False,
+            "all_checked_verifications" : all_check_verifications,
             "images" : images,
             "descriptions" : all_descriptions
         }

@@ -122,6 +122,26 @@ class DjangoSession(models.Model):
         db_table = 'django_session'
 
 
+class FinalVerifications(models.Model):
+    order_fk = models.IntegerField()
+    check_dimensions = models.IntegerField()
+    check_annoying_elements = models.IntegerField()
+    customer_approval = models.IntegerField()
+    overlap = models.IntegerField()
+    bleed = models.IntegerField()
+    quality_picture_and_logo = models.IntegerField()
+    name_tiles = models.IntegerField()
+    good_material = models.IntegerField()
+    test_print = models.IntegerField()
+    detailed_plan = models.IntegerField()
+    clear_purchase_order = models.IntegerField()
+    backup_in_right_place = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'final_verifications'
+        
+
 class Images(models.Model):
     image_id = models.AutoField(primary_key=True)
     order_fk = models.IntegerField()
