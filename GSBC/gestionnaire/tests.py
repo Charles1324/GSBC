@@ -1,7 +1,11 @@
 from django.test import TestCase
+from django.contrib import messages
 from .factories import *
 from django.urls import reverse
 from django.utils import timezone
+
+SUCCESS_MESSAGE_LEVEL = 25
+ERROR_MESSAGE_LEVEL = 40
 
 # Create your tests here.
 class TestGestionnaireViews(TestCase):
@@ -147,11 +151,11 @@ class TestGestionnaireViews(TestCase):
             "image_one" : "test.jpg",
             "image_two" : "test.jpg",
             "image_three" : "test.jpg",
-            "id[]" : self.order_description.description_id,
+            # "id[]" : self.order_description.description_id,
             "quantity[]" : self.order_description.quantity,
             "unit_price[]" : 2,
             "subtotal[]" : 2,
-            "description[]" : self.order_description.description,
+            # "description[]" : self.order_description.description,
             "support[]" : self.supports[0].name,
             "other_support[]" : self.supports[0].name,
             "material[]" : self.materials[0].name,
@@ -161,19 +165,60 @@ class TestGestionnaireViews(TestCase):
         
         from django.contrib.messages import get_messages
 
+        # --- Test for CREATE of purchase order ---
+        # -- With Error --
         # Test with no user connected
         response = self.client.post(url, data)
-        print("*************************")
-        print(response)
-        print(list(get_messages(response.wsgi_request)))
-        print("*************************")
-        # self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 302)
 
         # Test with user connected
         self.client.login(username="testuser", password="1234")
         response = self.client.post(url, data)
-        print("*************************")
-        print(response)
-        print(list(get_messages(response.wsgi_request)))
-        print("*************************")
-        # self.assertEqual(response.status_code, 200)
+        msgs = list(get_messages(response.wsgi_request))
+        self.assertEqual(msgs[0].level, ERROR_MESSAGE_LEVEL)
+
+        self.client.logout()
+
+        # -- With Success --
+        data["description[]"] = self.order_description.description
+
+        # Test with no user connected
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/accounts/login/?next=/verifieinfo/")
+
+        # Test with user connected
+        self.client.login(username="testuser", password="1234")
+        response = self.client.post(url, data)
+        msgs = list(get_messages(response.wsgi_request))
+        self.assertEqual(msgs[0].level, SUCCESS_MESSAGE_LEVEL)
+
+        self.client.logout()
+
+        # --- Test for UPDATE of purchase order ---
+        # -- With Error --
+        data["appointment_date"] = ""
+        # Test with no user connected
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 302)
+
+        # Test with user connected
+        self.client.login(username="testuser", password="1234")
+        response = self.client.post(url, data)
+        msgs = list(get_messages(response.wsgi_request))
+        self.assertEqual(msgs[0].level, ERROR_MESSAGE_LEVEL)
+
+        self.client.logout()
+
+        # -- With Success --
+        data["appointment_date"] = "2025-10-10"
+
+        # Test with no user connected
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 302)
+
+        # Test with user connected
+        self.client.login(username="testuser", password="1234")
+        response = self.client.post(url, data)
+        msgs = list(get_messages(response.wsgi_request))
+        self.assertEqual(msgs[0].level, SUCCESS_MESSAGE_LEVEL)
