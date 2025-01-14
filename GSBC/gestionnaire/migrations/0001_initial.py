@@ -146,6 +146,29 @@ class Migration(migrations.Migration):
             },
         ),
         migrations.CreateModel(
+            name='FinalVerifications',
+            fields=[
+                ('id', models.AutoField(primary_key=True, serialize=False)),
+                ('order_fk', models.IntegerField()),
+                ('check_dimensions', models.IntegerField()),
+                ('check_annoying_elements', models.IntegerField()),
+                ('customer_approval', models.IntegerField()),
+                ('overlap', models.IntegerField()),
+                ('bleed', models.IntegerField()),
+                ('quality_picture_and_logo', models.IntegerField()),
+                ('name_tiles', models.IntegerField()),
+                ('good_material', models.IntegerField()),
+                ('test_print', models.IntegerField()),
+                ('detailed_plan', models.IntegerField()),
+                ('clear_purchase_order', models.IntegerField()),
+                ('backup_in_right_place', models.IntegerField()),
+            ],
+            options={
+                'db_table': 'final_verifications',
+                # 'managed': False,
+            },
+        ),
+        migrations.CreateModel(
             name='Images',
             fields=[
                 ('image_id', models.AutoField(primary_key=True, serialize=False)),
