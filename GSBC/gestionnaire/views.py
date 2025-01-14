@@ -247,7 +247,7 @@ def verifie_purchase_order_info(request):
             ]
         
         all_check_verifications = {
-            "check_dimension" : False,
+            "check_dimensions" : False,
             "check_annoying_elements" : False,
             "customer_approval" : False,
             "overlap" : False,

@@ -43,21 +43,25 @@ def create_purchase_order(data):
 
 
 def create_final_verification(order_id, all_checked_verification):
-    FinalVerifications.objects.create(
-        order_fk = order_id,
-        check_dimensions = all_checked_verification["check_dimensions"],
-        check_annoying_elements = all_checked_verification["check_annoying_elements"],
-        customer_approval = all_checked_verification["customer_approval"],
-        overlap = all_checked_verification["overlap"],
-        bleed = all_checked_verification["bleed"],
-        quality_picture_and_logo = all_checked_verification["quality_picture_and_logo"],
-        name_tiles = all_checked_verification["name_tiles"],
-        good_material = all_checked_verification["good_material"],
-        test_print = all_checked_verification["test_print"],
-        detailed_plan = all_checked_verification["detailed_plan"],
-        clear_purchase_order = all_checked_verification["clear_purchase_order"],
-        backup_in_right_place = all_checked_verification["backup_in_right_place"],
-    )
+
+    try:
+        FinalVerifications.objects.create(
+            order_fk = order_id,
+            check_dimensions = all_checked_verification["check_dimensions"],
+            check_annoying_elements = all_checked_verification["check_annoying_elements"],
+            customer_approval = all_checked_verification["customer_approval"],
+            overlap = all_checked_verification["overlap"],
+            bleed = all_checked_verification["bleed"],
+            quality_picture_and_logo = all_checked_verification["quality_picture_and_logo"],
+            name_tiles = all_checked_verification["name_tiles"],
+            good_material = all_checked_verification["good_material"],
+            test_print = all_checked_verification["test_print"],
+            detailed_plan = all_checked_verification["detailed_plan"],
+            clear_purchase_order = all_checked_verification["clear_purchase_order"],
+            backup_in_right_place = all_checked_verification["backup_in_right_place"],
+        )
+    except Exception as e:
+        print(f"create.py - Error in creation if final verification :: {e}")
 
 
 # This fonction create a new descriptions.
