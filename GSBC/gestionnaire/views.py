@@ -80,7 +80,7 @@ def search_customer(request):
 
 
 # This is for show all cancel purchase order.
-# Take 1 argument (1- state to show "finish" or "cancel")
+# Take 1 argument (1- customer for search. this is not necessary)
 @login_required
 def show_all_cancel_purchase_order(request, customer=None):
     page_number = request.POST.get("page", 1)
@@ -102,7 +102,7 @@ def show_all_cancel_purchase_order(request, customer=None):
 
 
 # This is for show all cancel purchase order.
-# Take 1 argument (1- state to show "finish" or "cancel")
+# Take 1 argument (1- customer for search. this is not necessary)
 @login_required
 def show_all_finish_purchase_order(request, customer=None):
     page_number = request.POST.get("page", 1)
