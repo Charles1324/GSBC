@@ -380,6 +380,7 @@ def cancel_purchase_order(request, purchase_id):
     return redirect("home_all_personnal_purchase_order")
 
 
+@login_required
 def print_purchase_order(request, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
 

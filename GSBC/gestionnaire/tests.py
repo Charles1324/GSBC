@@ -13,7 +13,7 @@ class TestGestionnaireViews(TestCase):
         self.superuser = UserFactory(username="testuser", is_superuser=True, is_staff=True)
         self.users = UserFactory.create_batch(2)
 
-        self.states = StateFactory.create_batch(3)
+        self.states = StateFactory.create_batch(4)
         self.kind = KindFactory()
         self.purchase_order = PurchaseOrderFactory(state_fk=self.states[0], kind_fk=self.kind, info_by_fk=self.superuser, all_verification=False)
         self.order_description = OrderDescriptionFactory(order_fk=self.purchase_order.order_id)
@@ -23,12 +23,14 @@ class TestGestionnaireViews(TestCase):
         self.materials = MaterialFactory.create_batch(3)
         self.preparations = PreparationFactory.create_batch(3)
     
+
     def test_view_show_purchase_order(self):
         url = reverse("home_all_personnal_purchase_order")
 
         # Test with no user connected
         response = self.client.get(url)
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/accounts/login/?next=/")
 
         # All purchase order
         # Test with user connected and don't purchase order assign
@@ -61,6 +63,7 @@ class TestGestionnaireViews(TestCase):
         # Test with no user connected
         response = self.client.post(url, {"customer" : self.purchase_order.customer, "state" : ""})
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/accounts/login/?next=/searchcustomer/")
 
         # Test with a user connected and search not found
         self.client.login(username="testuser", password="1234")
@@ -81,6 +84,7 @@ class TestGestionnaireViews(TestCase):
         # Test with no user connected
         response = self.client.get(url)
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, f"/accounts/login/?next=/viewpurchaseorder/{self.purchase_order.order_id}")
 
         # Test with user connected
         self.client.login(username="testuser", password="1234")
@@ -94,6 +98,7 @@ class TestGestionnaireViews(TestCase):
         # Test with no user connected
         response = self.client.get(url)
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, f"/accounts/login/?next=/editpurchaseorder/{self.purchase_order.order_id}")
 
         # Test with user connected
         self.client.login(username="testuser", password="1234")
@@ -107,6 +112,7 @@ class TestGestionnaireViews(TestCase):
         # Test with no user connected
         response = self.client.get(url)
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/accounts/login/?next=/newpurchaseorder/")
 
         # Test with user connected
         self.client.login(username="testuser", password="1234")
@@ -170,6 +176,7 @@ class TestGestionnaireViews(TestCase):
         # Test with no user connected
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/accounts/login/?next=/verifieinfo/")
 
         # Test with user connected
         self.client.login(username="testuser", password="1234")
@@ -201,6 +208,7 @@ class TestGestionnaireViews(TestCase):
         # Test with no user connected
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/accounts/login/?next=/verifieinfo/")
 
         # Test with user connected
         self.client.login(username="testuser", password="1234")
@@ -216,9 +224,27 @@ class TestGestionnaireViews(TestCase):
         # Test with no user connected
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/accounts/login/?next=/verifieinfo/")
 
         # Test with user connected
         self.client.login(username="testuser", password="1234")
         response = self.client.post(url, data)
         msgs = list(get_messages(response.wsgi_request))
         self.assertEqual(msgs[0].level, SUCCESS_MESSAGE_LEVEL)
+
+
+    def test_view_cancel_purchase_order(self):
+        url = reverse("cancel_purchase_order", kwargs={"purchase_id" : self.purchase_order.order_id})
+
+        # Test with no user connected
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, f"/accounts/login/?next=/cancelpurchaseorder/{self.purchase_order.order_id}")
+
+        # Test with user connected
+        self.client.login(username="testuser", password="1234")
+        response = self.client.get(url)
+        purchase_order = PurchaseOrder.objects.get(order_id=self.purchase_order.order_id)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        self.assertNotEqual(purchase_order.state_fk.state_id, self.states[0])
