@@ -386,3 +386,120 @@ class TestMaterialViews(TestCase):
         self.assertRedirects(response, reverse('materials_settings'))
         with self.assertRaises(Material.DoesNotExist):
             Material.objects.get(material_id=self.material.material_id)
+
+
+class TestPreparationsViews(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.superuser = UserFactory.create(is_superuser=True)
+        cls.lambda_user = UserFactory.create()
+
+        cls.preparation = PreparationFactory.create()
+
+
+    def test_view_preparations_setting(self):
+        url = reverse('preparations_settings')
+
+        # Test without login
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+
+
+    def test_view_edit_preparation(self):
+        url = reverse('edit_preparation', kwargs={"preparation_id" : self.preparation.prepare_id})
+
+        # Test without login
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+
+
+    def test_view_update_preparation(self):
+        preparation_info_for_update = {"id": self.preparation.prepare_id, "name": "Updated Preparation"}
+        url = reverse('update_preparation')
+
+        # Test without login
+        response = self.client.get(url, preparation_info_for_update)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url, preparation_info_for_update)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.post(url, preparation_info_for_update)
+        self.assertRedirects(response, reverse('preparations_settings'))
+        self.preparation.refresh_from_db()
+        self.assertEqual(self.preparation.name, "Updated Preparation")
+
+        
+    def test_view_create_material(self):
+        preparation_info_for_create = {"name": "New Preparation"}
+        url = reverse('create_preparation')
+
+        # Test without login
+        response = self.client.post(url, preparation_info_for_create)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.post(url, preparation_info_for_create)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.post(url, preparation_info_for_create)
+        self.assertRedirects(response, reverse('preparations_settings'))
+        new_preparation = Preparation.objects.get(name="New Preparation")
+        self.assertEqual(new_preparation.name, "New Preparation")
+
+
+    def test_view_delete_material(self):
+        url = reverse('delete_preparation', kwargs={"preparation_id": self.preparation.prepare_id})
+
+        # Test without login
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.post(url)
+        self.assertRedirects(response, reverse('preparations_settings'))
+        with self.assertRaises(Preparation.DoesNotExist):
+            Preparation.objects.get(prepare_id=self.preparation.prepare_id)

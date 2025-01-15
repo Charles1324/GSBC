@@ -1,7 +1,7 @@
 import factory
 # from django.contrib.auth.models import User
 from django.contrib.auth.hashers import make_password
-from gestionnaire.models import AuthUser, Supports, Laminated, Material
+from gestionnaire.models import AuthUser, Supports, Laminated, Material, Preparation
 from django.utils import timezone
 
 class UserFactory(factory.django.DjangoModelFactory):
@@ -37,5 +37,12 @@ class LaminatedFactory(factory.django.DjangoModelFactory):
 class MaterialFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = Material
+
+    name = factory.Faker("word")
+
+
+class PreparationFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Preparation
 
     name = factory.Faker("word")

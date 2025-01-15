@@ -226,7 +226,7 @@ def update_preparation(request):
 
         if preparation_id == "":
             messages.error(request, "Une erreur est survenue (ID de la méthode de préparation manquant).")
-            return redirect("users_settings")
+            return redirect("preparations_settings")
         else:
             preparation = Preparation.objects.get(prepare_id=preparation_id)
 
@@ -237,7 +237,7 @@ def update_preparation(request):
         preparation.save()
         messages.success(request, "Modifications enregistrer avec succès.")
 
-    return redirect("users_settings")
+    return redirect("preparations_settings")
 
 
 @superuser_required
@@ -246,7 +246,7 @@ def create_preparation(request):
         Preparation.objects.create(
             name = request.POST["name"],
         )
-        return redirect("users_settings")
+        return redirect("preparations_settings")
     
     return render(request, "setting/edit_preparation.html", {"my_user" : request.user, "method" : "create"})
 
@@ -260,7 +260,7 @@ def delete_preparation(request, preparation_id):
         messages.error(request, "Une erreur est survenue lors de la suppression de la méthode de préparation.")
 
     messages.success(request, "Méthode de préparation supprimer avec succès.")
-    return redirect("users_settings")
+    return redirect("preparations_settings")
 
 
 
