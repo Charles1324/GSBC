@@ -9,8 +9,6 @@ class TestSettingViews(TestCase):
         cls.superuser = UserFactory.create(is_superuser=True)
         cls.lambda_user = UserFactory.create()
 
-        cls.support = SupportFactory.create()
-    
 
     def test_view_show_setting(self):
         url = reverse('show_setting')
@@ -30,6 +28,15 @@ class TestSettingViews(TestCase):
         self.client.login(username=self.superuser.username, password='1234')
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
+
+
+class TestSupportViews(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.superuser = UserFactory.create(is_superuser=True)
+        cls.lambda_user = UserFactory.create()
+
+        cls.support = SupportFactory.create()
 
 
     def test_view_support_setting(self):
@@ -123,3 +130,25 @@ class TestSettingViews(TestCase):
         self.assertEqual(new_support.price_one, 10)
         self.assertEqual(new_support.price_two, 20)
         self.assertEqual(new_support.price_three, 30)
+
+
+    def test_view_delete_support(self):
+        url = reverse('delete_support', kwargs={'support_id': self.support.support_id})
+
+        # Test without login
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.post(url)
+        self.assertRedirects(response, reverse('supports_settings'))
+        with self.assertRaises(Supports.DoesNotExist):
+            Supports.objects.get(support_id=self.support.support_id)
