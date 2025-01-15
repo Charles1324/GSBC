@@ -360,6 +360,8 @@ def verifie_purchase_order_info(request):
             "purchase_order" : purchase_order,
             "purchase_order_id" : purchase_order_id,
             "reception" : reception_date,
+            "appointment_date" : appointment_date,
+            "delivery_date" : delivery_date,
             "impression" : impression,
             "states" : State.objects.all,
             "supports" : Supports.objects.all,
