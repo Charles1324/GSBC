@@ -19,6 +19,8 @@ ORDER_CANCEL_FK = 7
 ORDER_FINISH_FK = 8
 PAGE_SIZE = 13
 
+
+# This view is for show all assign purchase order
 @login_required
 def show_all_personnal_purchase_order(request, customer=None):
     page_number = request.GET.get("page", 1)
@@ -43,6 +45,7 @@ def show_all_personnal_purchase_order(request, customer=None):
     data = {"my_user" : my_user, "page_obj" : page_obj, "customer" : customer}
     return render(request, "gestionnaire/index.html", data)
 
+
 # This view show all purchase order. (Show a basic information about a purchase order)
 @login_required
 def show_all_purchase_order(request, customer=None):
@@ -59,6 +62,8 @@ def show_all_purchase_order(request, customer=None):
     data = {"my_user" : request.user, "page_obj" : page_obj, "customer" : customer, "show_all_order" : True}
     return render(request, "gestionnaire/index.html", data)
 
+
+# This view is use for search a purchase order with a customer.
 @login_required
 def search_customer(request):
     if request.method == "POST":
@@ -124,6 +129,7 @@ def show_all_finish_purchase_order(request, customer=None):
 
 
 # This view is use for watch a detail about a purchase order.
+# Take 1 argument (1- purchase order id).
 @login_required
 def view_purchase_order(request, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
@@ -152,6 +158,7 @@ def view_purchase_order(request, purchase_id):
 
 
 # This view is for update a purchase order.
+# Take 1 argument (1- purchase order id).
 @login_required
 def edit_purchase_order(request, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
@@ -178,6 +185,8 @@ def edit_purchase_order(request, purchase_id):
     return render(request, "gestionnaire/purchaseorderform.html", data)
 
 
+# This view is use for delete a image in a purchase order.
+# Take 2 arguments (1- purchase order id, 2- image number (one, two or three))
 @login_required
 def delete_image_number(request, purchase_id, no_image):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
@@ -408,6 +417,8 @@ def cancel_purchase_order(request, purchase_id):
     return redirect("home_all_personnal_purchase_order")
 
 
+# This view is use for print a purchase order.
+# Take 1 argument (1- purchase order id).
 @login_required
 def print_purchase_order(request, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
@@ -433,6 +444,8 @@ def print_purchase_order(request, purchase_id):
     return render(request, "gestionnaire/print_purchase_order.html", data)
 
 
+# This view is use for print a purchase order visual.
+# Take 1 argument (1- purchase order id).
 @login_required
 def print_purchase_order_visuals(request, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
@@ -445,6 +458,7 @@ def print_purchase_order_visuals(request, purchase_id):
     return render(request, "gestionnaire/print_purchase_order_visuals.html", data)
 
 
+# This view is use for soumission.
 @login_required
 def soumission(request):
     data = {
@@ -457,6 +471,7 @@ def soumission(request):
 
 
 # SECTION LOGIN/LOGOUT
+# This view is use for login.
 def custom_login(request):
     if request.user.is_authenticated and request.user.is_staff:
         return redirect('home_all_personnal_purchase_order')
@@ -477,6 +492,7 @@ def custom_login(request):
     return render(request, 'registration/login.html', {"my_user" : request.user, 'error_message': error_message})
 
 
+# This view is use for logout.
 def custom_logout(request):
     logout(request)
     return redirect('login_page')
