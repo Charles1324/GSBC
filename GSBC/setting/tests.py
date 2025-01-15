@@ -1,6 +1,12 @@
 from django.test import TestCase
 from .factories import *
+from django.contrib.auth.models import User
 from django.urls import reverse
+
+
+SUCCESS_MESSAGE_LEVEL = 25
+ERROR_MESSAGE_LEVEL = 40
+
 
 # Create your tests here.
 class TestSettingViews(TestCase):
@@ -503,3 +509,144 @@ class TestPreparationsViews(TestCase):
         self.assertRedirects(response, reverse('preparations_settings'))
         with self.assertRaises(Preparation.DoesNotExist):
             Preparation.objects.get(prepare_id=self.preparation.prepare_id)
+
+
+class TestUsersViews(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.superuser = UserFactory.create(is_superuser=True)
+        cls.lambda_user = UserFactory.create()
+
+
+    def test_view_users_setting(self):
+        url = reverse('users_settings')
+
+        # Test without login
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+
+
+    def test_view_edit_user(self):
+        url = reverse('edit_user', kwargs={"user_id" : self.lambda_user.id})
+
+        # Test without login
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+
+
+    def test_view_update_user(self):
+        user_info_for_update = {"id": self.lambda_user.id, "username": "updated.user", "first_name" : "Updated", "last_name" : "User", "is_superuser": True}
+        url = reverse('update_user')
+
+        # Test without login
+        response = self.client.get(url, user_info_for_update)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url, user_info_for_update)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.post(url, user_info_for_update)
+        self.assertRedirects(response, reverse('users_settings'))
+        self.lambda_user.refresh_from_db()
+        self.assertEqual(self.lambda_user.username, "updated.user")
+        self.assertEqual(self.lambda_user.first_name, "Updated")
+        self.assertEqual(self.lambda_user.last_name, "User")
+        self.assertTrue(self.lambda_user.is_superuser)
+
+        
+    def test_view_create_user(self):
+        user_info_for_create = {"name": "New User", "email": "email@testCreate.com", "is_superuser": False}
+        url = reverse('create_user')
+
+        # BASE TESTS
+        # Test without login
+        response = self.client.post(url, user_info_for_create)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.post(url, user_info_for_create)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # TEST CREATION SUCCESS
+
+        data = {
+            "first_name": "John",
+            "last_name": "Doe",
+            "password": "1234",
+            "confirm_password": "1234",
+            "date_joined" : timezone.now()
+        }
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.post(reverse('create_user'), data)
+        self.assertRedirects(response, reverse('users_settings'))
+        new_user = User.objects.get(username="john.doe")
+        self.assertEqual(new_user.username, "john.doe")
+        self.assertEqual(new_user.first_name, "John")
+        self.assertEqual(new_user.last_name, "Doe")
+        self.assertFalse(new_user.is_superuser)
+
+        # TEST CREATION FAIL
+        data["confirm_password"] = "dnkjwna"
+        data["first_name"] = "Fail"
+
+        response = self.client.post(reverse('create_user'), data)
+        self.assertRedirects(response, reverse('users_settings'))
+        with self.assertRaises(User.DoesNotExist):
+            User.objects.get(username="fail.doe")
+
+
+    def test_view_delete_user(self):
+        url = reverse('delete_user', kwargs={"user_id": self.lambda_user.id})
+
+        # Test without login
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.post(url)
+        self.assertRedirects(response, reverse('users_settings'))
+        with self.assertRaises(User.DoesNotExist):
+            User.objects.get(id=self.lambda_user.id)

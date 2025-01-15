@@ -272,7 +272,7 @@ def users_settings(request):
 
 @superuser_required
 def edit_user(request, user_id):
-    data = {"my_user" : request.user, "user" : AuthUser.objects.get(id=user_id), "method" : "edit"}
+    data = {"my_user" : request.user, "n_user" : AuthUser.objects.get(id=user_id), "method" : "edit"}
     return render(request, "setting/edit_user.html", data)
 
 
