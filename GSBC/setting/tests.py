@@ -277,31 +277,11 @@ class TestMaterialViews(TestCase):
         cls.superuser = UserFactory.create(is_superuser=True)
         cls.lambda_user = UserFactory.create()
 
-        cls.material = LaminatedFactory.create()
+        cls.material = MaterialFactory.create()
 
 
-    def test_view_laminated_setting(self):
-        url = reverse('laminated_settings')
-
-        # Test without login
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, "/")
-        
-        # Test with login but not superuser
-        self.client.login(username=self.lambda_user.username, password='1234')
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, "/")
-
-        # Test with login and superuser
-        self.client.login(username=self.superuser.username, password='1234')
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, 200)
-
-
-    def test_view_edit_laminate(self):
-        url = reverse('edit_laminate', kwargs={"laminated_id" : self.laminated.laminated_id})
+    def test_view_materials_setting(self):
+        url = reverse('materials_settings')
 
         # Test without login
         response = self.client.get(url)
@@ -320,54 +300,74 @@ class TestMaterialViews(TestCase):
         self.assertEqual(response.status_code, 200)
 
 
-    def test_view_update_laminate(self):
-        laminated_info_for_update = {"id": self.laminated.laminated_id, "name": "Updated Laminate"}
-        url = reverse('update_laminate')
+    def test_view_edit_material(self):
+        url = reverse('edit_material', kwargs={"material_id" : self.material.material_id})
 
         # Test without login
-        response = self.client.get(url, laminated_info_for_update)
+        response = self.client.get(url)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/")
         
         # Test with login but not superuser
         self.client.login(username=self.lambda_user.username, password='1234')
-        response = self.client.get(url, laminated_info_for_update)
+        response = self.client.get(url)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/")
 
         # Test with login and superuser
         self.client.login(username=self.superuser.username, password='1234')
-        response = self.client.post(url, laminated_info_for_update)
-        self.assertRedirects(response, reverse('laminated_settings'))
-        self.laminated.refresh_from_db()
-        self.assertEqual(self.laminated.name, "Updated Laminate")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
 
-        
-    def test_view_create_laminate(self):
-        laminate_info_for_create = {"name": "New Laminate"}
-        url = reverse('create_laminate')
+
+    def test_view_update_material(self):
+        material_info_for_update = {"id": self.material.material_id, "name": "Updated Material"}
+        url = reverse('update_material')
 
         # Test without login
-        response = self.client.post(url, laminate_info_for_create)
+        response = self.client.get(url, material_info_for_update)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/")
         
         # Test with login but not superuser
         self.client.login(username=self.lambda_user.username, password='1234')
-        response = self.client.post(url, laminate_info_for_create)
+        response = self.client.get(url, material_info_for_update)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/")
 
         # Test with login and superuser
         self.client.login(username=self.superuser.username, password='1234')
-        response = self.client.post(url, laminate_info_for_create)
-        self.assertRedirects(response, reverse('laminated_settings'))
-        new_laminate = Laminated.objects.get(name="New Laminate")
-        self.assertEqual(new_laminate.name, "New Laminate")
+        response = self.client.post(url, material_info_for_update)
+        self.assertRedirects(response, reverse('materials_settings'))
+        self.material.refresh_from_db()
+        self.assertEqual(self.material.name, "Updated Material")
+
+        
+    def test_view_create_material(self):
+        material_info_for_create = {"name": "New Material"}
+        url = reverse('create_material')
+
+        # Test without login
+        response = self.client.post(url, material_info_for_create)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.post(url, material_info_for_create)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.post(url, material_info_for_create)
+        self.assertRedirects(response, reverse('materials_settings'))
+        new_material = Material.objects.get(name="New Material")
+        self.assertEqual(new_material.name, "New Material")
 
 
-    def test_view_delete_laminate(self):
-        url = reverse('delete_laminate', kwargs={'laminated_id': self.laminated.laminated_id})
+    def test_view_delete_material(self):
+        url = reverse('delete_material', kwargs={"material_id" : self.material.material_id})
 
         # Test without login
         response = self.client.get(url)
@@ -383,6 +383,6 @@ class TestMaterialViews(TestCase):
         # Test with login and superuser
         self.client.login(username=self.superuser.username, password='1234')
         response = self.client.post(url)
-        self.assertRedirects(response, reverse('laminated_settings'))
-        with self.assertRaises(Laminated.DoesNotExist):
-            Laminated.objects.get(laminated_id=self.laminated.laminated_id)
+        self.assertRedirects(response, reverse('materials_settings'))
+        with self.assertRaises(Material.DoesNotExist):
+            Material.objects.get(material_id=self.material.material_id)
