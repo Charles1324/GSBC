@@ -460,7 +460,7 @@ class TestPreparationsViews(TestCase):
         self.assertEqual(self.preparation.name, "Updated Preparation")
 
         
-    def test_view_create_material(self):
+    def test_view_create_preparation(self):
         preparation_info_for_create = {"name": "New Preparation"}
         url = reverse('create_preparation')
 
@@ -483,7 +483,7 @@ class TestPreparationsViews(TestCase):
         self.assertEqual(new_preparation.name, "New Preparation")
 
 
-    def test_view_delete_material(self):
+    def test_view_delete_preparation(self):
         url = reverse('delete_preparation', kwargs={"preparation_id": self.preparation.prepare_id})
 
         # Test without login
