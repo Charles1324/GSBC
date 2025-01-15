@@ -1,7 +1,7 @@
 import factory
 # from django.contrib.auth.models import User
 from django.contrib.auth.hashers import make_password
-from gestionnaire.models import AuthUser, Supports
+from gestionnaire.models import AuthUser, Supports, Laminated, Material
 from django.utils import timezone
 
 class UserFactory(factory.django.DjangoModelFactory):
@@ -25,3 +25,17 @@ class SupportFactory(factory.django.DjangoModelFactory):
     
     name = factory.Faker("word")
     price_one = factory.Faker("random_int", min=0, max=17)
+
+
+class LaminatedFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Laminated
+    
+    name = factory.Faker("word")
+
+
+class MaterialFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Material
+
+    name = factory.Faker("word")
