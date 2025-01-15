@@ -7,20 +7,21 @@ ERROR_MESSAGE_LEVEL = 40
 
 # Create your tests here.
 class TestGestionnaireViews(TestCase):
-    def setUp(self) -> None:
-        self.superuser = UserFactory(username="testuser", is_superuser=True, is_staff=True)
-        self.users = UserFactory.create_batch(2)
+    @classmethod
+    def setUpTestData(cls):
+        cls.superuser = UserFactory(username="testuser", is_superuser=True, is_staff=True)
+        cls.users = UserFactory.create_batch(2)
 
-        self.states = StateFactory.create_batch(4)
-        self.kind = KindFactory()
-        self.purchase_order = PurchaseOrderFactory(state_fk=self.states[0], kind_fk=self.kind, info_by_fk=self.superuser, all_verification=False)
-        self.order_description = OrderDescriptionFactory(order_fk=self.purchase_order.order_id)
-        self.final_verifications = FinalVerificationsFactory(order_fk=self.purchase_order.order_id)
+        cls.states = StateFactory.create_batch(7)
+        cls.kind = KindFactory()
+        cls.purchase_order = PurchaseOrderFactory(state_fk=cls.states[0], kind_fk=cls.kind, info_by_fk=cls.superuser, all_verification=False)
+        cls.order_description = OrderDescriptionFactory(order_fk=cls.purchase_order.order_id)
+        cls.final_verifications = FinalVerificationsFactory(order_fk=cls.purchase_order.order_id)
 
-        self.supports = SupportFactory.create_batch(3)
-        self.laminateds = LaminatedFactory.create_batch(3)
-        self.materials = MaterialFactory.create_batch(3)
-        self.preparations = PreparationFactory.create_batch(3)
+        cls.supports = SupportFactory.create_batch(3)
+        cls.laminateds = LaminatedFactory.create_batch(3)
+        cls.materials = MaterialFactory.create_batch(3)
+        cls.preparations = PreparationFactory.create_batch(3)        
     
 
     def test_view_show_purchase_order(self):

@@ -1,0 +1,27 @@
+import factory
+# from django.contrib.auth.models import User
+from django.contrib.auth.hashers import make_password
+from gestionnaire.models import AuthUser, Supports
+from django.utils import timezone
+
+class UserFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = AuthUser
+    
+    username = factory.Faker("user_name")
+    email = factory.Faker("email")
+    first_name = factory.Faker("first_name")
+    last_name = factory.Faker("last_name")
+    password = factory.LazyFunction(lambda: make_password('1234'))
+    is_superuser = False
+    is_staff = False
+    is_active = True
+    date_joined = timezone.now()
+
+
+class SupportFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Supports
+    
+    name = factory.Faker("word")
+    price_one = factory.Faker("random_int", min=0, max=17)
