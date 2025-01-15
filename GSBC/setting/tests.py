@@ -585,7 +585,12 @@ class TestUsersViews(TestCase):
 
         
     def test_view_create_user(self):
-        user_info_for_create = {"name": "New User", "email": "email@testCreate.com", "is_superuser": False}
+        user_info_for_create = {
+            "first_name": "John",
+            "last_name": "Doe",
+            "password": "1234",
+            "confirm_password": "1234",
+        }
         url = reverse('create_user')
 
         # BASE TESTS
@@ -601,18 +606,9 @@ class TestUsersViews(TestCase):
         self.assertEqual(response.url, "/")
 
         # TEST CREATION SUCCESS
-
-        data = {
-            "first_name": "John",
-            "last_name": "Doe",
-            "password": "1234",
-            "confirm_password": "1234",
-            "date_joined" : timezone.now()
-        }
-
         # Test with login and superuser
         self.client.login(username=self.superuser.username, password='1234')
-        response = self.client.post(reverse('create_user'), data)
+        response = self.client.post(reverse('create_user'), user_info_for_create)
         self.assertRedirects(response, reverse('users_settings'))
         new_user = User.objects.get(username="john.doe")
         self.assertEqual(new_user.username, "john.doe")
@@ -621,10 +617,10 @@ class TestUsersViews(TestCase):
         self.assertFalse(new_user.is_superuser)
 
         # TEST CREATION FAIL
-        data["confirm_password"] = "dnkjwna"
-        data["first_name"] = "Fail"
+        user_info_for_create["confirm_password"] = "dnkjwna"
+        user_info_for_create["first_name"] = "Fail"
 
-        response = self.client.post(reverse('create_user'), data)
+        response = self.client.post(reverse('create_user'), user_info_for_create)
         self.assertRedirects(response, reverse('users_settings'))
         with self.assertRaises(User.DoesNotExist):
             User.objects.get(username="fail.doe")

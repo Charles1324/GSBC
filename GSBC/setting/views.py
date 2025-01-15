@@ -7,7 +7,7 @@ from .username_generator import username_generator
 from gestionnaire.functions.others import verifie_prices
 
 from .models import *
-from datetime import datetime
+from django.utils import timezone
 
 
 def is_superuser(user):
@@ -352,7 +352,7 @@ def create_user(request):
             email = "designjonquiere@gmail.com",
             is_staff = True,
             is_active = True,
-            date_joined = datetime.today().date(),
+            date_joined = timezone.now(),
         )
         return redirect("users_settings")
     
