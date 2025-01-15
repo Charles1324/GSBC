@@ -1,8 +1,6 @@
 from django.test import TestCase
-from django.contrib import messages
 from .factories import *
 from django.urls import reverse
-from django.utils import timezone
 
 SUCCESS_MESSAGE_LEVEL = 25
 ERROR_MESSAGE_LEVEL = 40
@@ -17,6 +15,7 @@ class TestGestionnaireViews(TestCase):
         self.kind = KindFactory()
         self.purchase_order = PurchaseOrderFactory(state_fk=self.states[0], kind_fk=self.kind, info_by_fk=self.superuser, all_verification=False)
         self.order_description = OrderDescriptionFactory(order_fk=self.purchase_order.order_id)
+        self.final_verifications = FinalVerificationsFactory(order_fk=self.purchase_order.order_id)
 
         self.supports = SupportFactory.create_batch(3)
         self.laminateds = LaminatedFactory.create_batch(3)

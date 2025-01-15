@@ -270,13 +270,6 @@ def verifie_purchase_order_info(request):
                     all_check_verifications[verification] = True
             except:
                 all_check_verifications[verification] = False
-
-        print("****************************")
-        for test in all_check_verifications.keys():
-            print(f"{test} = {all_check_verifications[test]}")
-        print("****************************")
-        print(all_check_verifications)
-        print("****************************")
                 
         # Description
         descriptions_id = request.POST.getlist('id[]')
