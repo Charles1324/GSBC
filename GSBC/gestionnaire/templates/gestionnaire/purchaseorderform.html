@@ -294,63 +294,63 @@
                 <h3 class="text-center">Vérification finale</h3>
                 <div class="d-flex justify-content-center">
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="check_dimension" value="check_dimension" id="check_dimension" {% if method == "view" or method == "create" %}disabled{% endif %} {% if purchase_order.all_verification %}checked required{% endif %}>
-                        <label class="form-check-label" for="check_dimension">Vérifier dimensions</label>
+                        <input class="form-check-input" type="checkbox" name="check_dimensions" value="check_dimensions" id="check_dimensions" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.check_dimensions %}checked{% endif %}>
+                        <label class="form-check-label" for="check_dimensions">Vérifier dimensions</label>
                     </div>
                     <h6 class="mb-0 mx-2">|</h6>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="check_annoying_elements" value="check_annoying_elements" id="check_annoying_elements" {% if method == "view" or method == "create" %}disabled{% endif %} {% if purchase_order.all_verification %}checked required{% endif %}>
+                        <input class="form-check-input" type="checkbox" name="check_annoying_elements" value="check_annoying_elements" id="check_annoying_elements" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.check_annoying_elements %}checked{% endif %}>
                         <label class="form-check-label" for="check_annoying_elements">Vérifier éléments gênants</label>
                     </div>
                     <h6 class="mb-0 mx-2">|</h6>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="customer_approval" value="customer_approval" id="customer_approval" {% if method == "view" or method == "create" %}disabled{% endif %} {% if purchase_order.all_verification %}checked required{% endif %}>
+                        <input class="form-check-input" type="checkbox" name="customer_approval" value="customer_approval" id="customer_approval" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.customer_approval %}checked{% endif %}>
                         <label class="form-check-label" for="customer_approval" title="Montage/Couleurs/Prix">Approbation du client</label>
                     </div>
                     <h6 class="mb-0 mx-2">|</h6>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="overlap" value="overlap" id="overlap" {% if method == "view" or method == "create" %}disabled{% endif %} {% if purchase_order.all_verification %}checked required{% endif %}>
+                        <input class="form-check-input" type="checkbox" name="overlap" value="overlap" id="overlap" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.overlap %}checked{% endif %}>
                         <label class="form-check-label" for="overlap">Overlap</label>
                     </div>
                     <h6 class="mb-0 mx-2">|</h6>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="bleed" value="bleed" id="bleed" {% if method == "view" or method == "create" %}disabled{% endif %} {% if purchase_order.all_verification %}checked required{% endif %}>
+                        <input class="form-check-input" type="checkbox" name="bleed" value="bleed" id="bleed" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.bleed %}checked{% endif %}>
                         <label class="form-check-label" for="bleed">Bleed</label>
                     </div>
                     <h6 class="mb-0 mx-2">|</h6>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="quality_picture_and_logo" value="quality_picture_and_logo" id="quality_picture_and_logo" {% if method == "view" or method == "create" %}disabled{% endif %} {% if purchase_order.all_verification %}checked required{% endif %}>
+                        <input class="form-check-input" type="checkbox" name="quality_picture_and_logo" value="quality_picture_and_logo" id="quality_picture_and_logo" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.quality_picture_and_logo %}checked{% endif %}>
                         <label class="form-check-label" for="quality_picture_and_logo">Qualité images et logos</label>
                     </div>
                 </div>
                 <div class="d-flex justify-content-center">
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="name_tiles" value="name_tiles" id="name_tiles" {% if method == "view" or method == "create" %}disabled{% endif %} {% if purchase_order.all_verification %}checked required{% endif %}>
+                        <input class="form-check-input" type="checkbox" name="name_tiles" value="name_tiles" id="name_tiles" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.name_tiles %}checked{% endif %}>
                         <label class="form-check-label" for="name_tiles">Nommer tuiles</label>
                     </div>
                     <h6 class="mb-0 mx-2">|</h6>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="good_material" value="good_material" id="good_material" {% if method == "view" or method == "create" %}disabled{% endif %} {% if purchase_order.all_verification %}checked required{% endif %}>
+                        <input class="form-check-input" type="checkbox" name="good_material" value="good_material" id="good_material" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.good_material %}checked{% endif %}>
                         <label class="form-check-label" for="good_material">Bon matériel</label>
                     </div>
                     <h6 class="mb-0 mx-2">|</h6>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="test_print" value="test_print" id="test_print" {% if method == "view" or method == "create" %}disabled{% endif %} {% if purchase_order.all_verification %}checked required{% endif %}>
+                        <input class="form-check-input" type="checkbox" name="test_print" value="test_print" id="test_print" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.test_print %}checked{% endif %}>
                         <label class="form-check-label" for="test_print">Test d'impression</label>
                     </div>
                     <h6 class="mb-0 mx-2">|</h6>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="detailed_plan" value="detailed_plan" id="detailed_plan" {% if method == "view" or method == "create" %}disabled{% endif %} {% if purchase_order.all_verification %}checked required{% endif %}>
+                        <input class="form-check-input" type="checkbox" name="detailed_plan" value="detailed_plan" id="detailed_plan" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.detailed_plan %}checked{% endif %}>
                         <label class="form-check-label" for="detailed_plan" title="Dimensions/Overlap/Bleed">Plan détaillé</label>
                     </div>
                     <h6 class="mb-0 mx-2">|</h6>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="clear_purchase_order" value="clear_purchase_order" id="clear_purchase_order" {% if method == "view" or method == "create" %}disabled{% endif %} {% if purchase_order.all_verification %}checked required{% endif %}>
+                        <input class="form-check-input" type="checkbox" name="clear_purchase_order" value="clear_purchase_order" id="clear_purchase_order" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.clear_purchase_order %}checked{% endif %}>
                         <label class="form-check-label" for="clear_purchase_order">Bon de commande clair</label>
                     </div>
                     <h6 class="mb-0 mx-2">|</h6>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="backup_in_right_place" value="backup_in_right_place" id="backup_in_right_place" {% if method == "view" or method == "create" %}disabled{% endif %} {% if purchase_order.all_verification %}checked required{% endif %}>
+                        <input class="form-check-input" type="checkbox" name="backup_in_right_place" value="backup_in_right_place" id="backup_in_right_place" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.backup_in_right_place %}checked{% endif %}>
                         <label class="form-check-label" for="backup_in_right_place" title="Dimensions/Overlap/Bleed">Sauvegarde au bon endroit</label>
                     </div>
                 </div>

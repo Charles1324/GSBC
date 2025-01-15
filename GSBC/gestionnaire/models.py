@@ -124,23 +124,23 @@ class DjangoSession(models.Model):
 
 class FinalVerifications(models.Model):
     order_fk = models.IntegerField()
-    check_dimensions = models.IntegerField()
-    check_annoying_elements = models.IntegerField()
-    customer_approval = models.IntegerField()
-    overlap = models.IntegerField()
-    bleed = models.IntegerField()
-    quality_picture_and_logo = models.IntegerField()
-    name_tiles = models.IntegerField()
-    good_material = models.IntegerField()
-    test_print = models.IntegerField()
-    detailed_plan = models.IntegerField()
-    clear_purchase_order = models.IntegerField()
-    backup_in_right_place = models.IntegerField()
+    check_dimensions = models.BooleanField(default=False)
+    check_annoying_elements = models.BooleanField(default=False)
+    customer_approval = models.BooleanField(default=False)
+    overlap = models.BooleanField(default=False)
+    bleed = models.BooleanField(default=False)
+    quality_picture_and_logo = models.BooleanField(default=False)
+    name_tiles = models.BooleanField(default=False)
+    good_material = models.BooleanField(default=False)
+    test_print = models.BooleanField(default=False)
+    detailed_plan = models.BooleanField(default=False)
+    clear_purchase_order = models.BooleanField(default=False)
+    backup_in_right_place = models.BooleanField(default=False)
 
     class Meta:
         managed = False
         db_table = 'final_verifications'
-        
+
 
 class Images(models.Model):
     image_id = models.AutoField(primary_key=True)

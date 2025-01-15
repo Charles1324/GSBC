@@ -143,7 +143,8 @@ def view_purchase_order(request, purchase_id):
             "preparations" : Preparation.objects.all(),
             "materials" : Material.objects.all(),
             "laminates" : Laminated.objects.all(),
-            "descriptions" : OrderDescription.objects.filter(order_fk=purchase_id)
+            "descriptions" : OrderDescription.objects.filter(order_fk=purchase_id),
+            "all_verification" : FinalVerifications.objects.get(order_fk=purchase_id),
         }
         
 
@@ -171,6 +172,7 @@ def edit_purchase_order(request, purchase_id):
             "materials" : Material.objects.all(),
             "laminates" : Laminated.objects.all(),
             "descriptions" : OrderDescription.objects.filter(order_fk=purchase_id),
+            "all_verification" : FinalVerifications.objects.get(order_fk=purchase_id),
         }
     
     return render(request, "gestionnaire/purchaseorderform.html", data)
@@ -264,7 +266,7 @@ def verifie_purchase_order_info(request):
 
         for verification in all_check_verifications.keys():
             try:
-                if request.POST[verification]:
+                if request.POST.get(verification):
                     all_check_verifications[verification] = True
             except:
                 all_check_verifications[verification] = False

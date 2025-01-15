@@ -43,18 +43,18 @@ def update_final_verifications(all_checked_verifications, purchase_order):
     try:
         final_verifications = FinalVerifications.objects.get(order_fk=purchase_order.order_id)
 
-        final_verifications.check_dimensions = all_checked_verifications["check_dimensions"],
-        final_verifications.check_annoying_elements = all_checked_verifications["check_annoying_elements"],
-        final_verifications.customer_approval = all_checked_verifications["customer_approval"],
-        final_verifications.overlap = all_checked_verifications["overlap"],
-        final_verifications.bleed = all_checked_verifications["bleed"],
-        final_verifications.quality_picture_and_logo = all_checked_verifications["quality_picture_and_logo"],
-        final_verifications.name_tiles = all_checked_verifications["name_tiles"],
-        final_verifications.good_material = all_checked_verifications["good_material"],
-        final_verifications.test_print = all_checked_verifications["test_print"],
-        final_verifications.detailed_plan = all_checked_verifications["detailed_plan"],
-        final_verifications.clear_purchase_order = all_checked_verifications["clear_purchase_order"],
-        final_verifications.backup_in_right_place = all_checked_verifications["backup_in_right_place"],
+        final_verifications.check_dimensions = all_checked_verifications["check_dimensions"]
+        final_verifications.check_annoying_elements = all_checked_verifications["check_annoying_elements"]
+        final_verifications.customer_approval = all_checked_verifications["customer_approval"]
+        final_verifications.overlap = all_checked_verifications["overlap"]
+        final_verifications.bleed = all_checked_verifications["bleed"]
+        final_verifications.quality_picture_and_logo = all_checked_verifications["quality_picture_and_logo"]
+        final_verifications.name_tiles = all_checked_verifications["name_tiles"]
+        final_verifications.good_material = all_checked_verifications["good_material"]
+        final_verifications.test_print = all_checked_verifications["test_print"]
+        final_verifications.detailed_plan = all_checked_verifications["detailed_plan"]
+        final_verifications.clear_purchase_order = all_checked_verifications["clear_purchase_order"]
+        final_verifications.backup_in_right_place = all_checked_verifications["backup_in_right_place"]
 
         final_verifications.save()
     except FinalVerifications.DoesNotExist:
