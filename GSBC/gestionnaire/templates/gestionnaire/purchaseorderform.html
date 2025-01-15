@@ -57,14 +57,14 @@
                         <input class="form-check-input me-2" type="radio" name="kind" id="rdv" value="appointment" {% if purchase_order.kind_fk.name == "appointment" or purchase_order.kind == "appointment" %}checked{% endif %} {% if method == "view" %}disabled{% endif %}>
                         <label class="form-check-label me-2" for="rdv">Rendez-vous</label>
                         <div class="col-md-7">
-                            <input type="date" class="form-control" id="appointment_date" name="appointment_date" value="{{ appointment_date }}" {% if method == "view" %}disabled{% endif %}>
+                            <input type="date" class="form-control" id="appointment_date" name="appointment_date" value="{% if method == "create" %}{{ reception }}{% else %}{{ appointment_date }}{% endif %}" {% if method == "view" %}disabled{% endif %}>
                         </div>
                     </div>
                     <div class="form-check d-flex align-items-center">
                         <input class="form-check-input me-2" type="radio" name="kind" id="deliv" value="delivery" {% if purchase_order.kind_fk.name == "delivery" or purchase_order.kind == "delivery" %}checked{% endif %} {% if method == "view" %}disabled{% endif %}>
                         <label class="form-check-label me-2" for="deliv">Livraison</label>
                         <div class="col-md-7">
-                            <input type="date" class="form-control" id="delivery_date" name="delivery_date" value="{{ delivery_date }}" {% if method == "view" %}disabled{% endif %}>
+                            <input type="date" class="form-control" id="delivery_date" name="delivery_date" value="{% if method == "create" %}{{ reception }}{% else %}{{ delivery_date }}{% endif %}" {% if method == "view" %}disabled{% endif %}>
                         </div>
                     </div>
                 </div>
