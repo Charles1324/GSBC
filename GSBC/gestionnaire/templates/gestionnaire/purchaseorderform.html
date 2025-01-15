@@ -205,7 +205,7 @@
                             <label for="information_by">Info</label>
                             <select class="form-select" name="information_by" id="information_by" {% if method == "view" %}disabled{% endif %}>
                                 {% for info in all_user %}
-                                    <option value="{{ info.id }}" {% if purchase_order.info_by_fk.id == info.id %}selected{% endif %}>{{ info.first_name }} {{ info.last_name }}</option>
+                                    <option value="{{ info.id }}" {% if method == "create" and info.id == my_user.id %}selected{% elif purchase_order.info_by_fk.id == info.id %}selected{% endif %}>{{ info.first_name }} {{ info.last_name }}</option>
                                 {% endfor %}
                             </select>
                         </div>
@@ -351,7 +351,7 @@
                     <h6 class="mb-0 mx-2">|</h6>
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="backup_in_right_place" value="backup_in_right_place" id="backup_in_right_place" {% if method == "view" or method == "create" %}disabled{% endif %} {% if all_verification.backup_in_right_place %}checked{% endif %}>
-                        <label class="form-check-label" for="backup_in_right_place" title="Dimensions/Overlap/Bleed">Sauvegarde au bon endroit</label>
+                        <label class="form-check-label" for="backup_in_right_place">Sauvegarde au bon endroit</label>
                     </div>
                 </div>
             </div>
