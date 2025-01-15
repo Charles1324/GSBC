@@ -97,3 +97,29 @@ class TestSettingViews(TestCase):
         self.assertEqual(self.support.price_one, 15)
         self.assertEqual(self.support.price_two, 25)
         self.assertEqual(self.support.price_three, 35)
+
+        
+    def test_view_create_support(self):
+        support_info_for_create = {"name": "New Support", "size": 24, "price_one": 10, "price_two": 20, "price_three": 30}
+        url = reverse('create_support')
+
+        # Test without login
+        response = self.client.get(url, support_info_for_create)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url, support_info_for_create)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.post(url, support_info_for_create)
+        self.assertRedirects(response, reverse('supports_settings'))
+        new_support = Supports.objects.get(name="New Support")
+        self.assertEqual(new_support.size, 24)
+        self.assertEqual(new_support.price_one, 10)
+        self.assertEqual(new_support.price_two, 20)
+        self.assertEqual(new_support.price_three, 30)
