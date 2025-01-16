@@ -33,7 +33,7 @@ SECRET_KEY = 'django-insecure-9z__8gkre$6caxh*jo39o^-5t+o+zimm(fbgn-$(ssl0g8i-ml
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["lettragedesign.pythonanywhere.com"]
 
 
 # Application definition
@@ -83,14 +83,24 @@ WSGI_APPLICATION = 'GSBC.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
+#DATABASES = {
+#    'default': {
+#        'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line
+#        'NAME'    : env("NAME"),                 # <-- UPDATED line
+#        'USER'    : env("USER"),                     # <-- UPDATED line
+#        'PASSWORD': env("PASSWORD"),              # <-- UPDATED line
+#        'HOST'    : env("HOST"),                # <-- UPDATED line
+#        'PORT'    : env("PORT"),
+#    }
+#}
 DATABASES = {
     'default': {
-        'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line
-        'NAME'    : env("NAME"),                 # <-- UPDATED line
-        'USER'    : env("USER"),                     # <-- UPDATED line
-        'PASSWORD': env("PASSWORD"),              # <-- UPDATED line
-        'HOST'    : env("HOST"),                # <-- UPDATED line
-        'PORT'    : env("PORT"),
+        'ENGINE'  : 'django.db.backends.mysql',
+        'NAME'    : "LettrageDesign$default",
+        'USER'    : "LettrageDesign",
+        'PASSWORD': "959Design3332",
+        'HOST'    : "LettrageDesign.mysql.pythonanywhere-services.com",
+        'PORT'    : "3306",
     }
 }
 

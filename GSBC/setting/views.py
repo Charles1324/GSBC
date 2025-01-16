@@ -23,7 +23,6 @@ def show_setting(request):
     return render(request, "setting/setting.html", {"my_user" : my_user})
 
 
-# Create your views here.
 @superuser_required
 def supports_settings(request):
     data = {"my_user" : request.user, "supports" : Supports.objects.all()}
@@ -76,7 +75,7 @@ def create_support(request):
             price_three = verifie_prices(request.POST["price_three"]),
         )
         return redirect("supports_settings")
-    
+
     return render(request, "setting/edit_support.html", {"my_user" : request.user, "method" : "create"})
 
 
@@ -133,7 +132,7 @@ def create_laminate(request):
             name = request.POST["name"],
         )
         return redirect("laminated_settings")
-    
+
     return render(request, "setting/edit_laminate.html", {"my_user" : request.user, "method" : "create"})
 
 
@@ -190,7 +189,7 @@ def create_material(request):
             name = request.POST["name"],
         )
         return redirect("materials_settings")
-    
+
     return render(request, "setting/edit_material.html", {"my_user" : request.user, "method" : "create"})
 
 
@@ -247,7 +246,7 @@ def create_preparation(request):
             name = request.POST["name"],
         )
         return redirect("preparations_settings")
-    
+
     return render(request, "setting/edit_preparation.html", {"my_user" : request.user, "method" : "create"})
 
 
@@ -295,7 +294,7 @@ def update_user(request):
                 is_superuser = True
         except:
             is_superuser = False
-        
+
         try:
             password = request.POST["password"]
             confirm_password = request.POST["confirm_password"]
@@ -340,7 +339,7 @@ def create_user(request):
         if password != confirm_password:
             messages.error(request, "Les mots de passe ne correspond pas!")
             return redirect("users_settings")
-        
+
         username = username_generator(request.POST["first_name"], request.POST["last_name"])
 
         User.objects.create_user(
@@ -355,7 +354,7 @@ def create_user(request):
             date_joined = timezone.now(),
         )
         return redirect("users_settings")
-    
+
     return render(request, "setting/edit_user.html", {"my_user" : request.user, "method" : "create"})
 
 
