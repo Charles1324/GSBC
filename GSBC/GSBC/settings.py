@@ -83,26 +83,26 @@ WSGI_APPLICATION = 'GSBC.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
+#DATABASES = {
+#    'default': {
+#        'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line
+#        'NAME'    : env("NAME"),                 # <-- UPDATED line
+#        'USER'    : env("USER"),                     # <-- UPDATED line
+#        'PASSWORD': env("PASSWORD"),              # <-- UPDATED line
+#        'HOST'    : env("HOST"),                # <-- UPDATED line
+#        'PORT'    : env("PORT"),
+#    }
+#}
 DATABASES = {
-   'default': {
-       'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line
-       'NAME'    : env("NAME"),                 # <-- UPDATED line
-       'USER'    : env("USER"),                     # <-- UPDATED line
-       'PASSWORD': env("PASSWORD"),              # <-- UPDATED line
-       'HOST'    : env("HOST"),                # <-- UPDATED line
-       'PORT'    : env("PORT"),
-   }
+    'default': {
+        'ENGINE'  : 'django.db.backends.mysql',
+        'NAME'    : "LettrageDesign$default",
+        'USER'    : "LettrageDesign",
+        'PASSWORD': "959Design3332",
+        'HOST'    : "LettrageDesign.mysql.pythonanywhere-services.com",
+        'PORT'    : "3306",
+    }
 }
-# DATABASES = {
-#     'default': {
-#         'ENGINE'  : 'django.db.backends.mysql',
-#         'NAME'    : "LettrageDesign$default",
-#         'USER'    : "LettrageDesign",
-#         'PASSWORD': "959Design3332",
-#         'HOST'    : "LettrageDesign.mysql.pythonanywhere-services.com",
-#         'PORT'    : "3306",
-#     }
-# }
 
 
 # Password validation
