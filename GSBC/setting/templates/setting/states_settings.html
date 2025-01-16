@@ -1,0 +1,46 @@
+{% extends "gestionnaire/base.html" %}
+{% load static %}
+
+{% block title %}Paramètre des supports d'impressions et de découpes{% endblock %}
+
+{% block content %}
+    <section id="header_bc">
+        <div id="errorRegisterDj" class="d-flex justify-content-center">
+            {% for message in messages %}
+            <div class="alert box-alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} mb-0 d-flex align-items-center justify-content-between" style="width: 30vw;" role="alert">
+                <div>
+                    <strong>Message : </strong> {{ message }}
+                </div>
+                <button type="button" class="close btn btn-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" onclick="closeNotifRegister()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div>
+            <h2>Paramètre des états</h2>
+            <a class="btn btn-dark" href="/setting/">Retour</a>
+            <a class="btn btn-success" href="{% url 'create_support' %}">Ajouter une nouvelle état</a>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">État</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for state in states %}
+                        <tr>
+                            <td scope="row">{{ state.name }}</td>
+                            <td scope="row">
+                                <a class="btn btn-success mt-auto btn-sm" href="editstate/{{ state.state_id }}">Éditer</a>
+                                <a class="btn btn-danger mt-auto btn-sm" href="deletestate/{{ state.state_id }}">Supprimer</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+{% endblock %}

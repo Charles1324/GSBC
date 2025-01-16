@@ -36,6 +36,123 @@ class TestSettingViews(TestCase):
         self.assertEqual(response.status_code, 200)
 
 
+class TestStateViews(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.superuser = UserFactory.create(is_superuser=True)
+        cls.lambda_user = UserFactory.create()
+
+        cls.state = StateFactory.create()
+
+
+    def test_view_state_setting(self):
+        url = reverse('states_settings')
+
+        # Test without login
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+
+
+    def test_view_edit_state(self):
+        url = reverse('edit_state', kwargs={"state_id" : self.state.state_id})
+
+        # Test without login
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+
+
+    def test_view_update_state(self):
+        state_info_for_update = {"id": self.state.state_id, "name": "Updated State"}
+        url = reverse('update_state')
+
+        # Test without login
+        response = self.client.get(url, state_info_for_update)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url, state_info_for_update)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.post(url, state_info_for_update)
+        self.assertRedirects(response, reverse('states_settings'))
+        self.state.refresh_from_db()
+        self.assertEqual(self.state.name, "Updated State")
+
+        
+    def test_view_create_state(self):
+        state_info_for_create = {"name": "New State"}
+        url = reverse('create_state')
+
+        # Test without login
+        response = self.client.get(url, state_info_for_create)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url, state_info_for_create)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.post(url, state_info_for_create)
+        self.assertRedirects(response, reverse('states_settings'))
+        new_support = State.objects.get(name="New State")
+        self.assertEqual(new_support.name, "New State")
+
+
+    def test_view_delete_state(self):
+        url = reverse('delete_state', kwargs={'state_id': self.state.state_id})
+
+        # Test without login
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+        
+        # Test with login but not superuser
+        self.client.login(username=self.lambda_user.username, password='1234')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/")
+
+        # Test with login and superuser
+        self.client.login(username=self.superuser.username, password='1234')
+        response = self.client.post(url)
+        self.assertRedirects(response, reverse('states_settings'))
+        with self.assertRaises(State.DoesNotExist):
+            State.objects.get(state_id=self.state.state_id)
+
+            
 class TestSupportViews(TestCase):
     @classmethod
     def setUpTestData(cls):

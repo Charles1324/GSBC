@@ -30,8 +30,8 @@ def states_settings(request):
 
 
 @superuser_required
-def edit_state(request, support_id):
-    data = {"my_user" : request.user, "state" : State.objects.get(support_id=support_id), "method" : "edit"}
+def edit_state(request, state_id):
+    data = {"my_user" : request.user, "state" : State.objects.get(state_id=state_id), "method" : "edit"}
     return render(request, "setting/edit_state.html", data)
 
 
