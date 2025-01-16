@@ -6,6 +6,13 @@ urlpatterns = [
     # SETTING
     path("", views.show_setting, name='show_setting'),
 
+    # STATES
+    path("states/", views.states_settings, name='states_settings'),
+    path("states/editstate/<str:state_id>", views.edit_state, name='edit_state'),
+    path("states/deletestate/<str:state_id>", views.delete_state, name='delete_state'),
+    path("states/updatestate", views.update_state, name='update_state'),
+    path("states/createstate/", views.create_state, name='create_state'),
+
     # SUPPORTS
     path("supports/", views.supports_settings, name='supports_settings'),
     path("supports/editsupport/<str:support_id>", views.edit_support, name='edit_support'),

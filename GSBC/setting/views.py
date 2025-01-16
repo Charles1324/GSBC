@@ -24,6 +24,60 @@ def show_setting(request):
 
 
 @superuser_required
+def states_settings(request):
+    data = {"my_user" : request.user, "states" : State.objects.all()}
+    return render(request, "setting/states_settings.html", data)
+
+
+@superuser_required
+def edit_state(request, support_id):
+    data = {"my_user" : request.user, "state" : State.objects.get(support_id=support_id), "method" : "edit"}
+    return render(request, "setting/edit_state.html", data)
+
+
+@superuser_required
+def update_state(request):
+    if request.POST:
+        state_id = request.POST["id"]
+
+        if state_id == "":
+            messages.error(request, "Une erreur est survenue (ID de l'état manquant).")
+            return redirect("states_settings")
+        else:
+            state = State.objects.get(state_id=state_id)
+
+        name = request.POST["name"]
+
+        state.name = name
+
+        state.save()
+        messages.success(request, "Modifications enregistrer avec succès.")
+
+    return redirect("states_settings")
+
+
+@superuser_required
+def create_state(request):
+    if request.POST:
+        State.objects.create(name = request.POST["name"],)
+        return redirect("states_settings")
+
+    return render(request, "setting/edit_state.html", {"my_user" : request.user, "method" : "create"})
+
+
+@superuser_required
+def delete_state(request, state_id):
+    try:
+        state = State.objects.get(state_id=state_id)
+        state.delete()
+    except:
+        messages.error(request, "Une erreur est survenue lors de la suppression de l'état.")
+
+    messages.success(request, "État supprimer avec succès.")
+    return redirect("states_settings")
+
+
+@superuser_required
 def supports_settings(request):
     data = {"my_user" : request.user, "supports" : Supports.objects.all()}
     return render(request, "setting/supports_settings.html", data)

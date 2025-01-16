@@ -1,6 +1,17 @@
 from django.db import models
 
 # Create your models here.
+class State(models.Model):
+    state_id = models.AutoField(primary_key=True)
+    name = models.CharField(max_length=250)
+    color = models.CharField(max_length=75, blank=True, null=True)
+    priority = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'state'
+
+        
 class Supports(models.Model):
     support_id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=250)
