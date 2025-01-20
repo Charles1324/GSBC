@@ -181,12 +181,9 @@ def query_edit(purchase_order):
 # Take 1 argument (1- purchase order id).
 @login_required
 def edit_purchase_order(request, purchase_id):
-    
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
 
     query = query_edit(purchase_order)
-
-    print(query)
 
     data = {
             "my_user" : request.user,
