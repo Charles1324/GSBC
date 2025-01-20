@@ -316,10 +316,9 @@ def delete_preparation(request, preparation_id):
     return redirect("preparations_settings")
 
 
-
 @superuser_required
 def users_settings(request):
-    data = {"my_user" : request.user, "users" : AuthUser.objects.all()}
+    data = {"my_user" : request.user, "users" : AuthUser.objects.filter(is_active=True)}
     return render(request, "setting/users_settings.html", data)
 
 
@@ -416,7 +415,8 @@ def create_user(request):
 def delete_user(request, user_id):
     try:
         user = AuthUser.objects.get(id=user_id)
-        user.delete()
+        user.is_active = False
+        user.save()
     except:
         messages.error(request, "Une erreur est survenue lors de la suppression de la méthode de préparation.")
 

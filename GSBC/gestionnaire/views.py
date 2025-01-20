@@ -4,6 +4,8 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db.models import Q
+from functools import reduce
 
 from .models import *
 
@@ -157,11 +159,34 @@ def view_purchase_order(request, purchase_id):
     return render(request, "gestionnaire/purchaseorderform.html", data)
 
 
+def query_edit(purchase_order):
+    query = [Q(is_active=True)]
+    if purchase_order.info_by_fk:
+        query.append(Q(id=purchase_order.info_by_fk.id))
+    
+    if purchase_order.made_by_fk:
+        query.append(Q(id=purchase_order.made_by_fk.id))
+
+    if purchase_order.prepare_by_fk:
+        query.append(Q(id=purchase_order.prepare_by_fk.id))
+    
+    if purchase_order.advised_by_fk:
+        query.append(Q(id=purchase_order.advised_by_fk.id))
+
+    query = reduce(lambda x, y: x | y, query)
+
+    return query
+
 # This view is for update a purchase order.
 # Take 1 argument (1- purchase order id).
 @login_required
 def edit_purchase_order(request, purchase_id):
+    
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
+
+    query = query_edit(purchase_order)
+
+    print(query)
 
     data = {
             "my_user" : request.user,
@@ -173,7 +198,7 @@ def edit_purchase_order(request, purchase_id):
             "appointment_date" : str(purchase_order.appointment_date),
             "delivery_date" : str(purchase_order.delivery_date),
             "advised_date" : str(purchase_order.advised_date),
-            "all_user" : AuthUser.objects.all(),
+            "all_user" : AuthUser.objects.filter(query),
             "supports" : Supports.objects.all(),
             "preparations" : Preparation.objects.all(),
             "materials" : Material.objects.all(),
@@ -224,7 +249,7 @@ def new_purchase_order(request):
         "laminates" : Laminated.objects.all(),
         "materials" : Material.objects.all(),
         "preparations" : Preparation.objects.all(),
-        "all_user" : AuthUser.objects.all(),
+        "all_user" : AuthUser.objects.filter(is_active=True),
         }
 
     return render(request, "gestionnaire/purchaseorderform.html", data)
