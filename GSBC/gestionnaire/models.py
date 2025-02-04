@@ -166,6 +166,8 @@ class Kind(models.Model):
 class Laminated(models.Model):
     laminated_id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=250)
+    order_item = models.IntegerField(blank=True, null=True)
+    is_active = models.IntegerField()
 
     class Meta:
         managed = False
@@ -177,6 +179,8 @@ class Material(models.Model):
     name = models.CharField(max_length=250)
     price_one = models.FloatField(blank=True, null=True)
     price_two = models.FloatField(blank=True, null=True)
+    order_item = models.IntegerField(blank=True, null=True)
+    is_active = models.IntegerField()
 
     class Meta:
         managed = False
@@ -204,6 +208,8 @@ class OrderDescription(models.Model):
 class Preparation(models.Model):
     prepare_id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=250)
+    order_item = models.IntegerField(blank=True, null=True)
+    is_active = models.IntegerField()
 
     class Meta:
         managed = False
@@ -248,6 +254,8 @@ class State(models.Model):
     name = models.CharField(max_length=250)
     color = models.CharField(max_length=75, blank=True, null=True)
     priority = models.IntegerField(blank=True, null=True)
+    order_item = models.IntegerField(blank=True, null=True)
+    is_active = models.IntegerField()
 
     class Meta:
         managed = False
@@ -262,6 +270,8 @@ class Supports(models.Model):
     price_two = models.FloatField(blank=True, null=True)
     price_three = models.FloatField(blank=True, null=True)
     linear_price = models.FloatField(blank=True, null=True)
+    order_item = models.IntegerField(blank=True, null=True)
+    is_active = models.IntegerField()
 
     class Meta:
         managed = False

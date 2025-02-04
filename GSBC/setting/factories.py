@@ -24,6 +24,8 @@ class StateFactory(factory.django.DjangoModelFactory):
         model = State
     
     name = factory.Faker("word")
+    order_item = factory.Faker("random_int", min=0, max=17)
+    is_active = True
 
 
 class SupportFactory(factory.django.DjangoModelFactory):
@@ -32,6 +34,8 @@ class SupportFactory(factory.django.DjangoModelFactory):
     
     name = factory.Faker("word")
     price_one = factory.Faker("random_int", min=0, max=17)
+    order_item = factory.Faker("random_int", min=0, max=17)
+    is_active = True
 
 
 class LaminatedFactory(factory.django.DjangoModelFactory):
@@ -39,6 +43,8 @@ class LaminatedFactory(factory.django.DjangoModelFactory):
         model = Laminated
     
     name = factory.Faker("word")
+    order_item = factory.Faker("random_int", min=0, max=17)
+    is_active = True
 
 
 class MaterialFactory(factory.django.DjangoModelFactory):
@@ -46,6 +52,8 @@ class MaterialFactory(factory.django.DjangoModelFactory):
         model = Material
 
     name = factory.Faker("word")
+    order_item = factory.Faker("random_int", min=0, max=17)
+    is_active = True
 
 
 class PreparationFactory(factory.django.DjangoModelFactory):
@@ -53,3 +61,5 @@ class PreparationFactory(factory.django.DjangoModelFactory):
         model = Preparation
 
     name = factory.Faker("word")
+    order_item = factory.Faker("random_int", min=0, max=17)
+    is_active = True

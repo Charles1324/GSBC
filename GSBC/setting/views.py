@@ -25,7 +25,7 @@ def show_setting(request):
 
 @superuser_required
 def states_settings(request):
-    data = {"my_user" : request.user, "states" : State.objects.all()}
+    data = {"my_user" : request.user, "states" : State.objects.filter(is_active=1)}
     return render(request, "setting/states_settings.html", data)
 
 
@@ -59,7 +59,7 @@ def update_state(request):
 @superuser_required
 def create_state(request):
     if request.POST:
-        State.objects.create(name = request.POST["name"],)
+        State.objects.create(name = request.POST["name"], is_active = True)
         return redirect("states_settings")
 
     return render(request, "setting/edit_state.html", {"my_user" : request.user, "method" : "create"})
@@ -69,17 +69,18 @@ def create_state(request):
 def delete_state(request, state_id):
     try:
         state = State.objects.get(state_id=state_id)
-        state.delete()
+        state.is_active = False
+        state.save()
+        messages.success(request, "État supprimer avec succès.")
     except:
         messages.error(request, "Une erreur est survenue lors de la suppression de l'état.")
 
-    messages.success(request, "État supprimer avec succès.")
     return redirect("states_settings")
 
 
 @superuser_required
 def supports_settings(request):
-    data = {"my_user" : request.user, "supports" : Supports.objects.all()}
+    data = {"my_user" : request.user, "supports" : Supports.objects.filter(is_active=1)}
     return render(request, "setting/supports_settings.html", data)
 
 
@@ -127,6 +128,7 @@ def create_support(request):
             price_one = verifie_prices(request.POST["price_one"]),
             price_two = verifie_prices(request.POST["price_two"]),
             price_three = verifie_prices(request.POST["price_three"]),
+            is_active = True
         )
         return redirect("supports_settings")
 
@@ -137,18 +139,19 @@ def create_support(request):
 def delete_support(request, support_id):
     try:
         support = Supports.objects.get(support_id=support_id)
-        support.delete()
+        support.is_active = False
+        support.save()
+        messages.success(request, "Support supprimer avec succès.")
     except:
         messages.error(request, "Une erreur est survenue lors de la suppression du support.")
 
-    messages.success(request, "Support supprimer avec succès.")
     return redirect("supports_settings")
 
 
 
 @superuser_required
 def laminated_settings(request):
-    data = {"my_user" : request.user, "laminated" : Laminated.objects.all()}
+    data = {"my_user" : request.user, "laminated" : Laminated.objects.filter(is_active=1)}
     return render(request, "setting/laminated_settings.html", data)
 
 
@@ -184,6 +187,7 @@ def create_laminate(request):
     if request.POST:
         Laminated.objects.create(
             name = request.POST["name"],
+            is_active = True
         )
         return redirect("laminated_settings")
 
@@ -194,18 +198,19 @@ def create_laminate(request):
 def delete_laminate(request, laminated_id):
     try:
         laminate = Laminated.objects.get(laminated_id=laminated_id)
-        laminate.delete()
+        laminate.is_active = False
+        laminate.save()
+        messages.success(request, "Laminé supprimer avec succès.")
     except:
         messages.error(request, "Une erreur est survenue lors de la suppression du laminé.")
 
-    messages.success(request, "Laminé supprimer avec succès.")
     return redirect("laminated_settings")
 
 
 
 @superuser_required
 def materials_settings(request):
-    data = {"my_user" : request.user, "materials" : Material.objects.all()}
+    data = {"my_user" : request.user, "materials" : Material.objects.filter(is_active=1)}
     return render(request, "setting/materials_settings.html", data)
 
 
@@ -241,6 +246,7 @@ def create_material(request):
     if request.POST:
         Material.objects.create(
             name = request.POST["name"],
+            is_active = True
         )
         return redirect("materials_settings")
 
@@ -251,18 +257,19 @@ def create_material(request):
 def delete_material(request, material_id):
     try:
         material = Material.objects.get(material_id=material_id)
-        material.delete()
+        material.is_active = False
+        material.save()
+        messages.success(request, "Matériel supprimer avec succès.")
     except:
         messages.error(request, "Une erreur est survenue lors de la suppression du matériel.")
 
-    messages.success(request, "Matériel supprimer avec succès.")
     return redirect("materials_settings")
 
 
 
 @superuser_required
 def preparations_settings(request):
-    data = {"my_user" : request.user, "preparations" : Preparation.objects.all()}
+    data = {"my_user" : request.user, "preparations" : Preparation.objects.filter(is_active=1)}
     return render(request, "setting/preparations_settings.html", data)
 
 
@@ -298,6 +305,7 @@ def create_preparation(request):
     if request.POST:
         Preparation.objects.create(
             name = request.POST["name"],
+            is_active = True
         )
         return redirect("preparations_settings")
 
@@ -308,11 +316,12 @@ def create_preparation(request):
 def delete_preparation(request, preparation_id):
     try:
         preparation = Preparation.objects.get(prepare_id=preparation_id)
-        preparation.delete()
+        preparation.is_active = False
+        preparation.save()
+        messages.success(request, "Méthode de préparation supprimer avec succès.")
     except:
         messages.error(request, "Une erreur est survenue lors de la suppression de la méthode de préparation.")
 
-    messages.success(request, "Méthode de préparation supprimer avec succès.")
     return redirect("preparations_settings")
 
 
@@ -417,8 +426,8 @@ def delete_user(request, user_id):
         user = AuthUser.objects.get(id=user_id)
         user.is_active = False
         user.save()
+        messages.success(request, "L'utilisateur a été supprimer avec succès.")
     except:
         messages.error(request, "Une erreur est survenue lors de la suppression de la méthode de préparation.")
 
-    messages.success(request, "L'utilisateur a été supprimer avec succès.")
     return redirect("users_settings")

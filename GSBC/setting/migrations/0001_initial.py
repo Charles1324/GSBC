@@ -36,6 +36,8 @@ class Migration(migrations.Migration):
             fields=[
                 ('laminated_id', models.AutoField(primary_key=True, serialize=False)),
                 ('name', models.CharField(max_length=250)),
+                ('order_item', models.IntegerField(blank=True, null=True)),
+                ('is_active', models.IntegerField()),
             ],
             options={
                 'db_table': 'laminated',
@@ -49,6 +51,8 @@ class Migration(migrations.Migration):
                 ('name', models.CharField(max_length=250)),
                 ('price_one', models.FloatField(blank=True, null=True)),
                 ('price_two', models.FloatField(blank=True, null=True)),
+                ('order_item', models.IntegerField(blank=True, null=True)),
+                ('is_active', models.IntegerField()),
             ],
             options={
                 'db_table': 'material',
@@ -60,6 +64,8 @@ class Migration(migrations.Migration):
             fields=[
                 ('prepare_id', models.AutoField(primary_key=True, serialize=False)),
                 ('name', models.CharField(max_length=250)),
+                ('order_item', models.IntegerField(blank=True, null=True)),
+                ('is_active', models.IntegerField()),
             ],
             options={
                 'db_table': 'preparation',
@@ -76,6 +82,8 @@ class Migration(migrations.Migration):
                 ('price_two', models.FloatField(blank=True, null=True)),
                 ('price_three', models.FloatField(blank=True, null=True)),
                 ('linear_price', models.FloatField(blank=True, null=True)),
+                ('order_item', models.IntegerField(blank=True, null=True)),
+                ('is_active', models.IntegerField()),
             ],
             options={
                 'db_table': 'supports',

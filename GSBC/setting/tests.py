@@ -149,8 +149,8 @@ class TestStateViews(TestCase):
         self.client.login(username=self.superuser.username, password='1234')
         response = self.client.post(url)
         self.assertRedirects(response, reverse('states_settings'))
-        with self.assertRaises(State.DoesNotExist):
-            State.objects.get(state_id=self.state.state_id)
+        state = State.objects.get(state_id=self.state.state_id)
+        self.assertFalse(state.is_active)
 
             
 class TestSupportViews(TestCase):
@@ -273,8 +273,8 @@ class TestSupportViews(TestCase):
         self.client.login(username=self.superuser.username, password='1234')
         response = self.client.post(url)
         self.assertRedirects(response, reverse('supports_settings'))
-        with self.assertRaises(Supports.DoesNotExist):
-            Supports.objects.get(support_id=self.support.support_id)
+        support = Supports.objects.get(support_id=self.support.support_id)
+        self.assertFalse(support.is_active)
 
 
 class TestLaminateViews(TestCase):
@@ -390,8 +390,8 @@ class TestLaminateViews(TestCase):
         self.client.login(username=self.superuser.username, password='1234')
         response = self.client.post(url)
         self.assertRedirects(response, reverse('laminated_settings'))
-        with self.assertRaises(Laminated.DoesNotExist):
-            Laminated.objects.get(laminated_id=self.laminated.laminated_id)
+        laminate = Laminated.objects.get(laminated_id=self.laminated.laminated_id)
+        self.assertFalse(laminate.is_active)
 
 
 class TestMaterialViews(TestCase):
@@ -507,8 +507,8 @@ class TestMaterialViews(TestCase):
         self.client.login(username=self.superuser.username, password='1234')
         response = self.client.post(url)
         self.assertRedirects(response, reverse('materials_settings'))
-        with self.assertRaises(Material.DoesNotExist):
-            Material.objects.get(material_id=self.material.material_id)
+        material = Material.objects.get(material_id=self.material.material_id)
+        self.assertFalse(material.is_active)
 
 
 class TestPreparationsViews(TestCase):
@@ -624,8 +624,8 @@ class TestPreparationsViews(TestCase):
         self.client.login(username=self.superuser.username, password='1234')
         response = self.client.post(url)
         self.assertRedirects(response, reverse('preparations_settings'))
-        with self.assertRaises(Preparation.DoesNotExist):
-            Preparation.objects.get(prepare_id=self.preparation.prepare_id)
+        prepare = Preparation.objects.get(prepare_id=self.preparation.prepare_id)
+        self.assertFalse(prepare.is_active)
 
 
 class TestUsersViews(TestCase):
@@ -761,5 +761,5 @@ class TestUsersViews(TestCase):
         self.client.login(username=self.superuser.username, password='1234')
         response = self.client.post(url)
         self.assertRedirects(response, reverse('users_settings'))
-        with self.assertRaises(User.DoesNotExist):
-            User.objects.get(id=self.lambda_user.id)
+        user = User.objects.get(id=self.lambda_user.id)
+        self.assertFalse(user.is_active)
