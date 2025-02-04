@@ -156,3 +156,7 @@ env/
 
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Python,Django
 GSBC/GSBC/settings.py
+GSBC/setting/__pycache__/
+GSBC/GSBC/__pycache__/
+GSBC/gestionnaire/functions/__pycache__/
+GSBC/gestionnaire/__pycache__/
