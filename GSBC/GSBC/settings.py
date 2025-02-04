@@ -22,18 +22,18 @@ dotenv.load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env()
-environ.Env.read_env(env_file=str(BASE_DIR / "mtg_crawler" / ".env"))
+environ.Env.read_env(env_file=str(BASE_DIR / "GSBC" / ".env"))
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-9z__8gkre$6caxh*jo39o^-5t+o+zimm(fbgn-$(ssl0g8i-ml'
+SECRET_KEY = env("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["lettragedesign.pythonanywhere.com"]
+ALLOWED_HOSTS = [env("ALLOWED_HOSTS")]
 
 
 # Application definition
@@ -83,24 +83,14 @@ WSGI_APPLICATION = 'GSBC.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-#DATABASES = {
-#    'default': {
-#        'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line
-#        'NAME'    : env("NAME"),                 # <-- UPDATED line
-#        'USER'    : env("USER"),                     # <-- UPDATED line
-#        'PASSWORD': env("PASSWORD"),              # <-- UPDATED line
-#        'HOST'    : env("HOST"),                # <-- UPDATED line
-#        'PORT'    : env("PORT"),
-#    }
-#}
 DATABASES = {
     'default': {
-        'ENGINE'  : 'django.db.backends.mysql',
-        'NAME'    : "LettrageDesign$default",
-        'USER'    : "LettrageDesign",
-        'PASSWORD': "959Design3332",
-        'HOST'    : "LettrageDesign.mysql.pythonanywhere-services.com",
-        'PORT'    : "3306",
+        'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line
+        'NAME'    : env("NAME"),                 # <-- UPDATED line
+        'USER'    : env("USER"),                     # <-- UPDATED line
+        'PASSWORD': env("PASSWORD"),              # <-- UPDATED line
+        'HOST'    : env("HOST"),                # <-- UPDATED line
+        'PORT'    : env("PORT"),
     }
 }
 
