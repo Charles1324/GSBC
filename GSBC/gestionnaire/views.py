@@ -17,8 +17,8 @@ from django.conf import settings
 import os
 
 
-ORDER_CANCEL_FK = 7
-ORDER_FINISH_FK = 8
+ORDER_CANCEL_FK = 4
+ORDER_FINISH_FK = 5
 PAGE_SIZE = 13
 
 
@@ -81,7 +81,7 @@ def search_customer(request):
             return redirect("search_finish_purchase_order", customer)
         elif customer != "" and state == "":
             return redirect("search_purchase_order", customer)
-    
+
     messages.error(request, "Une erreur est survenue!", {"my_user" : request.user})
     return redirect("home_all_purchase_order")
 
@@ -154,7 +154,7 @@ def view_purchase_order(request, purchase_id):
             "descriptions" : OrderDescription.objects.filter(order_fk=purchase_id),
             "all_verification" : FinalVerifications.objects.get(order_fk=purchase_id),
         }
-        
+
 
     return render(request, "gestionnaire/purchaseorderform.html", data)
 
@@ -163,13 +163,13 @@ def query_edit(purchase_order):
     query = [Q(is_active=True)]
     if purchase_order.info_by_fk:
         query.append(Q(id=purchase_order.info_by_fk.id))
-    
+
     if purchase_order.made_by_fk:
         query.append(Q(id=purchase_order.made_by_fk.id))
 
     if purchase_order.prepare_by_fk:
         query.append(Q(id=purchase_order.prepare_by_fk.id))
-    
+
     if purchase_order.advised_by_fk:
         query.append(Q(id=purchase_order.advised_by_fk.id))
 
@@ -203,7 +203,7 @@ def edit_purchase_order(request, purchase_id):
             "descriptions" : OrderDescription.objects.filter(order_fk=purchase_id),
             "all_verification" : FinalVerifications.objects.get(order_fk=purchase_id),
         }
-    
+
     return render(request, "gestionnaire/purchaseorderform.html", data)
 
 
@@ -230,7 +230,7 @@ def delete_image_number(request, purchase_id, no_image):
         os.remove(str(file_path))
     except:
         messages.error(request, "Une erreur est survenur lors de la tentative de suppression.")
-    
+
     return redirect("edit_purchase_order", purchase_id)
 
 
@@ -261,13 +261,13 @@ def verifie_purchase_order_info(request):
                 return None
             else:
                 return get_object_or_404(table, name=name)
-            
+
         def get_user(user_id):
             if user_id == "0":
                 return None
             else:
                 return get_object_or_404(AuthUser, id=user_id)
-            
+
         images = ""
         if request.FILES:
             image_one = request.FILES.get("image_one", "")
@@ -278,7 +278,7 @@ def verifie_purchase_order_info(request):
                 image_two,
                 image_three,
             ]
-        
+
         all_check_verifications = {
             "check_dimensions" : False,
             "check_annoying_elements" : False,
@@ -293,7 +293,7 @@ def verifie_purchase_order_info(request):
             "clear_purchase_order" : False,
             "backup_in_right_place" : False,
             }
-        
+
 
         for verification in all_check_verifications.keys():
             try:
@@ -301,7 +301,7 @@ def verifie_purchase_order_info(request):
                     all_check_verifications[verification] = True
             except:
                 all_check_verifications[verification] = False
-                
+
         # Description
         descriptions_id = request.POST.getlist('id[]')
         quantities = request.POST.getlist('quantity[]')
@@ -405,7 +405,7 @@ def verifie_purchase_order_info(request):
             "images" : images,
             "descriptions" : all_descriptions
         }
-        
+
         if kind == "appointment" and appointment_date == "":
             messages.error(request, "Veuillez entrer une date pour le rendez-vous.")
             return render(request, "gestionnaire/purchaseorderform.html", data)
@@ -510,7 +510,7 @@ def custom_login(request):
             error_message = "Accès non-autorisé"
         else:
             error_message = "Nom d'utilisateur ou mot de passe invalide"
-            
+
     return render(request, 'registration/login.html', {"my_user" : request.user, 'error_message': error_message})
 
 
