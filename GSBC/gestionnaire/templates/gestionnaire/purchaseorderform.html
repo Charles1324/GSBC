@@ -37,7 +37,7 @@
                     <label for="state" class="form-label mb-1">État</label>
                     <select class="form-select" name="states" id="state" {% if method == "view" %}disabled{% endif %}>
                         {% for sta in states %}
-                            <option value="{{ sta.name }}" {% if purchase_order.state_fk.state_id == sta.state_id %}selected{% endif %}>{{ sta.name }}</option>
+                            <option value="{{ sta.state_id }}" {% if purchase_order.state_fk.state_id == sta.state_id %}selected{% endif %}>{{ sta.name }}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -121,7 +121,7 @@
                                     <select class="form-select" name="support[]" id="support" {% if method == "view" %}disabled{% endif %}>
                                         <option value="0">...</option>
                                         {% for sup in supports %}
-                                            <option value="{{ sup.name }}" {% if descrip.support_use_fk.support_id == sup.support_id %}selected{% endif %}>{{ sup.name }} ({{ sup.size }}")</option>
+                                            <option value="{{ sup.support_id }}" {% if descrip.support_use_fk.support_id == sup.support_id %}selected{% endif %}>{{ sup.name }} ({{ sup.size }}")</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -131,7 +131,7 @@
                                     <select class="form-select" name="other_support[]" id="support_two" {% if method == "view" %}disabled{% endif %}>
                                         <option value="0">...</option>
                                         {% for sup in supports %}
-                                        <option value="{{ sup.name }}" {% if descrip.other_support_use_fk.support_id == sup.support_id %}selected{% endif %}>{{ sup.name }} ({{ sup.size }}")</option>
+                                        <option value="{{ sup.support_id }}" {% if descrip.other_support_use_fk.support_id == sup.support_id %}selected{% endif %}>{{ sup.name }} ({{ sup.size }}")</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -140,7 +140,7 @@
                                     <select class="form-select" name="laminate[]" id="laminate" {% if method == "view" %}disabled{% endif %}>
                                         <option value="0">...</option>
                                         {% for lam in laminates %}
-                                        <option value="{{ lam.name }}" {% if descrip.laminated_fk.laminated_id == lam.laminated_id %}selected{% endif %}>{{ lam.name }}</option>
+                                        <option value="{{ lam.laminated_id }}" {% if descrip.laminated_fk.laminated_id == lam.laminated_id %}selected{% endif %}>{{ lam.name }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -150,7 +150,7 @@
                                     <select class="form-select" name="material[]" id="material" {% if method == "view" %}disabled{% endif %}>
                                         <option value="0">...</option>
                                         {% for mat in materials %}
-                                        <option value="{{ mat.name }}" {% if descrip.materiel_fk.material_id == mat.material_id %}selected{% endif %}>{{ mat.name }}</option>
+                                        <option value="{{ mat.material_id }}" {% if descrip.materiel_fk.material_id == mat.material_id %}selected{% endif %}>{{ mat.name }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -160,7 +160,7 @@
                                     <select class="form-select" name="preparation[]" id="preparation" {% if method == "view" %}disabled{% endif %}>
                                         <option value="0">...</option>
                                         {% for pre in preparations %}
-                                            <option value="{{ pre.name }}" {% if descrip.preparation_fk.prepare_id == pre.prepare_id %}selected{% endif %}>{{ pre.name }}</option>
+                                            <option value="{{ pre.prepare_id }}" {% if descrip.preparation_fk.prepare_id == pre.prepare_id %}selected{% endif %}>{{ pre.name }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -461,7 +461,7 @@
                                         '<select class="form-select" name="support[]" id="support" {% if method == "view" %}disabled{% endif %}>' +
                                         '<option value="0">...</option>' +
                                         '{% for sup in supports %}' +
-                                        '<option value="{{ sup.name }}" {% if support.support_id == sup.support_id %}selected{% endif %}>{{ sup.name }}</option>' +
+                                        '<option value="{{ sup.support_id }}" {% if support.support_id == sup.support_id %}selected{% endif %}>{{ sup.name }}</option>' +
                                         '{% endfor %}' +
                                         '</select>' +
                                         '</div>' +
@@ -470,7 +470,7 @@
                                         '<select class="form-select" name="other_support[]" id="support_two" {% if method == "view" %}disabled{% endif %}>' +
                                         '<option value="0">...</option>' +
                                         '{% for sup in supports %}' +
-                                        '<option value="{{ sup.name }}" {% if support_two.support_id == sup.support_id %}selected{% endif %}>{{ sup.name }}</option>' +
+                                        '<option value="{{ sup.support_id }}" {% if support_two.support_id == sup.support_id %}selected{% endif %}>{{ sup.name }}</option>' +
                                         '{% endfor %}' +
                                         '</select>' +
                                         '</div>' +
@@ -479,7 +479,7 @@
                                         '<select class="form-select" name="laminate[]" id="laminate" {% if method == "view" %}disabled{% endif %}>' +
                                         '<option value="0">...</option>' +
                                         '{% for lam in laminates %}' +
-                                        '<option value="{{ lam.name }}" {% if descrip.laminated_fk.laminated_id == lam.laminated_id %}selected{% endif %}>{{ lam.name }}</option>' +
+                                        '<option value="{{ lam.laminated_id }}" {% if descrip.laminated_fk.laminated_id == lam.laminated_id %}selected{% endif %}>{{ lam.name }}</option>' +
                                         '{% endfor %}' +
                                         '</select>' +
                                         '</div>' +
@@ -488,7 +488,7 @@
                                         '<select class="form-select" name="material[]" id="material" {% if method == "view" %}disabled{% endif %}>' +
                                         '<option value="0">...</option>' +
                                         '{% for mat in materials %}' +
-                                        '<option value="{{ mat.name }}" {% if descrip.materiel_fk.material_id == mat.material_id %}selected{% endif %}>{{ mat.name }}</option>' +
+                                        '<option value="{{ mat.material_id }}" {% if descrip.materiel_fk.material_id == mat.material_id %}selected{% endif %}>{{ mat.name }}</option>' +
                                         '{% endfor %}' +
                                         '</select>' +
                                         '</div>' +
@@ -497,7 +497,7 @@
                                         '<select class="form-select" name="preparation[]" id="preparation" {% if method == "view" %}disabled{% endif %}>' +
                                         '<option value="0">...</option>' +
                                         '{% for pre in preparations %}' +
-                                        '<option value="{{ pre.name }}" {% if preparation.prepare_id == pre.prepare_id %}selected{% endif %}>{{ pre.name }}</option>' +
+                                        '<option value="{{ pre.prepare_id }}" {% if preparation.prepare_id == pre.prepare_id %}selected{% endif %}>{{ pre.name }}</option>' +
                                         '{% endfor %}' +
                                         '</select>' +
                                         '</div>' +

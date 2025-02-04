@@ -34,6 +34,7 @@ class StateFactory(factory.django.DjangoModelFactory):
         model = State
 
     name = factory.Faker("user_name")
+    is_active = True
 
 
 class KindFactory(factory.django.DjangoModelFactory):
@@ -57,6 +58,7 @@ class SupportFactory(factory.django.DjangoModelFactory):
     
     name = factory.Faker("user_name")
     price_one = 16
+    is_active = True
 
 
 class LaminatedFactory(factory.django.DjangoModelFactory):
@@ -64,6 +66,7 @@ class LaminatedFactory(factory.django.DjangoModelFactory):
         model = Laminated
     
     name = factory.Faker("user_name")
+    is_active = True
 
 
 class MaterialFactory(factory.django.DjangoModelFactory):
@@ -71,6 +74,7 @@ class MaterialFactory(factory.django.DjangoModelFactory):
         model = Material
     
     name = factory.Faker("user_name")
+    is_active = True
 
 
 class PreparationFactory(factory.django.DjangoModelFactory):
@@ -78,6 +82,7 @@ class PreparationFactory(factory.django.DjangoModelFactory):
         model = Preparation
     
     name = factory.Faker("user_name")
+    is_active = True
 
 
 class FinalVerificationsFactory(factory.django.DjangoModelFactory):

@@ -297,11 +297,13 @@ class Migration(migrations.Migration):
                 ('color', models.CharField(blank=True, max_length=75, null=True)),
                 ('priority', models.IntegerField(blank=True, null=True)),
                 ('order_item', models.IntegerField(blank=True, null=True)),
+                ('is_finish_order', models.IntegerField(blank=True, null=True)),
+                ('is_cancel_order', models.IntegerField(blank=True, null=True)),
                 ('is_active', models.IntegerField()),
             ],
             options={
                 'db_table': 'state',
-                # 'managed': False,
+                #'managed': False,
             },
         ),
         migrations.CreateModel(

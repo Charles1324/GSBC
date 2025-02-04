@@ -9,8 +9,11 @@ ERROR_MESSAGE_LEVEL = 40
 class TestGestionnaireViews(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.superuser = UserFactory(username="testuser", is_superuser=True, is_staff=True)
+        cls.superuser = UserFactory(is_superuser=True, is_staff=True)
         cls.users = UserFactory.create_batch(2)
+
+        cls.ORDER_CANCEL_FK = StateFactory(name="Cancel", is_finish_order=False, is_cancel_order=True)
+        cls.ORDER_FINISH_FK = StateFactory(name="Finish", is_finish_order=True, is_cancel_order=False)
 
         cls.states = StateFactory.create_batch(7)
         cls.kind = KindFactory()
@@ -34,7 +37,7 @@ class TestGestionnaireViews(TestCase):
 
         # All purchase order
         # Test with user connected and don't purchase order assign
-        self.client.login(username="testuser", password="1234")
+        self.client.login(username=self.superuser.username, password="1234")
         response = self.client.get(url)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/allpurchaseorder/")
@@ -66,13 +69,12 @@ class TestGestionnaireViews(TestCase):
         self.assertEqual(response.url, "/accounts/login/?next=/searchcustomer/")
 
         # Test with a user connected and search not found
-        self.client.login(username="testuser", password="1234")
+        self.client.login(username=self.superuser.username, password="1234")
         response = self.client.post(url, {"customer" : "", "state" : ""})
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/allpurchaseorder/")
 
         # Test with a user connected and search found
-        self.client.login(username="testuser", password="1234")
         response = self.client.post(url, {"customer" : self.purchase_order.customer, "state" : ""})
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, f"/search/{self.purchase_order.customer}/")
@@ -87,7 +89,7 @@ class TestGestionnaireViews(TestCase):
         self.assertEqual(response.url, f"/accounts/login/?next=/viewpurchaseorder/{self.purchase_order.order_id}")
 
         # Test with user connected
-        self.client.login(username="testuser", password="1234")
+        self.client.login(username=self.superuser.username, password="1234")
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
 
@@ -101,7 +103,7 @@ class TestGestionnaireViews(TestCase):
         self.assertEqual(response.url, f"/accounts/login/?next=/editpurchaseorder/{self.purchase_order.order_id}")
 
         # Test with user connected
-        self.client.login(username="testuser", password="1234")
+        self.client.login(username=self.superuser.username, password="1234")
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
 
@@ -115,7 +117,7 @@ class TestGestionnaireViews(TestCase):
         self.assertEqual(response.url, "/accounts/login/?next=/newpurchaseorder/")
 
         # Test with user connected
-        self.client.login(username="testuser", password="1234")
+        self.client.login(username=self.superuser.username, password="1234")
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
 
@@ -128,7 +130,7 @@ class TestGestionnaireViews(TestCase):
             "purchase_order_id" : self.purchase_order.order_id,
             "reception" : "2025-10-10",
             "impression" : "2025-10-10",
-            "states" : self.states[0].name,
+            "states" : self.states[0].state_id,
             "supports" : self.supports,
             "laminates" : self.laminateds,
             "materials" : self.materials,
@@ -160,11 +162,11 @@ class TestGestionnaireViews(TestCase):
             "quantity[]" : self.order_description.quantity,
             "unit_price[]" : 2,
             "subtotal[]" : 2,
-            "support[]" : self.supports[0].name,
-            "other_support[]" : self.supports[0].name,
-            "material[]" : self.materials[0].name,
-            "laminate[]" : self.laminateds[0].name,
-            "preparation[]" : self.preparations[0].name,
+            "support[]" : self.supports[0].support_id,
+            "other_support[]" : self.supports[0].support_id,
+            "material[]" : self.materials[0].material_id,
+            "laminate[]" : self.laminateds[0].laminated_id,
+            "preparation[]" : self.preparations[0].prepare_id,
         }
         
         from django.contrib.messages import get_messages
@@ -177,7 +179,7 @@ class TestGestionnaireViews(TestCase):
         self.assertEqual(response.url, "/accounts/login/?next=/verifieinfo/")
 
         # Test with user connected
-        self.client.login(username="testuser", password="1234")
+        self.client.login(username=self.superuser.username, password="1234")
         response = self.client.post(url, data)
         msgs = list(get_messages(response.wsgi_request))
         self.assertEqual(msgs[0].level, ERROR_MESSAGE_LEVEL)
@@ -193,7 +195,7 @@ class TestGestionnaireViews(TestCase):
         self.assertEqual(response.url, "/accounts/login/?next=/verifieinfo/")
 
         # Test with user connected
-        self.client.login(username="testuser", password="1234")
+        self.client.login(username=self.superuser.username, password="1234")
         response = self.client.post(url, data)
         msgs = list(get_messages(response.wsgi_request))
         self.assertEqual(msgs[0].level, SUCCESS_MESSAGE_LEVEL)
@@ -209,7 +211,7 @@ class TestGestionnaireViews(TestCase):
         self.assertEqual(response.url, "/accounts/login/?next=/verifieinfo/")
 
         # Test with user connected
-        self.client.login(username="testuser", password="1234")
+        self.client.login(username=self.superuser.username, password="1234")
         response = self.client.post(url, data)
         msgs = list(get_messages(response.wsgi_request))
         self.assertEqual(msgs[0].level, ERROR_MESSAGE_LEVEL)
@@ -225,7 +227,7 @@ class TestGestionnaireViews(TestCase):
         self.assertEqual(response.url, "/accounts/login/?next=/verifieinfo/")
 
         # Test with user connected
-        self.client.login(username="testuser", password="1234")
+        self.client.login(username=self.superuser.username, password="1234")
         response = self.client.post(url, data)
         msgs = list(get_messages(response.wsgi_request))
         self.assertEqual(msgs[0].level, SUCCESS_MESSAGE_LEVEL)
@@ -233,14 +235,14 @@ class TestGestionnaireViews(TestCase):
 
     def test_view_cancel_purchase_order(self):
         url = reverse("cancel_purchase_order", kwargs={"purchase_id" : self.purchase_order.order_id})
-
+        
         # Test with no user connected
         response = self.client.get(url)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, f"/accounts/login/?next=/cancelpurchaseorder/{self.purchase_order.order_id}")
 
         # Test with user connected
-        self.client.login(username="testuser", password="1234")
+        self.client.login(username=self.superuser.username, password="1234")
         response = self.client.get(url)
         purchase_order = PurchaseOrder.objects.get(order_id=self.purchase_order.order_id)
         self.assertEqual(response.status_code, 302)

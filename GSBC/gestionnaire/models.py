@@ -255,6 +255,8 @@ class State(models.Model):
     color = models.CharField(max_length=75, blank=True, null=True)
     priority = models.IntegerField(blank=True, null=True)
     order_item = models.IntegerField(blank=True, null=True)
+    is_finish_order = models.IntegerField(blank=True, null=True)
+    is_cancel_order = models.IntegerField(blank=True, null=True)
     is_active = models.IntegerField()
 
     class Meta:

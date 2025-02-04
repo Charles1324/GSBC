@@ -16,9 +16,14 @@ from gestionnaire.functions.others import calcul_total
 from django.conf import settings
 import os
 
-
-ORDER_CANCEL_FK = 4
-ORDER_FINISH_FK = 5
+try:
+    ORDER_CANCEL_FK = get_object_or_404(State, is_cancel_order=True).state_id
+except:
+    ORDER_CANCEL_FK = None
+try:
+    ORDER_FINISH_FK = get_object_or_404(State, is_finish_order=True).state_id
+except:
+    ORDER_FINISH_FK = None
 PAGE_SIZE = 13
 
 
@@ -256,11 +261,11 @@ def new_purchase_order(request):
 @login_required
 def verifie_purchase_order_info(request):
     if request.method == "POST":
-        def get_info(table, name):
-            if name == "0":
+        def get_info(table, id):
+            if id == "0":
                 return None
             else:
-                return get_object_or_404(table, name=name)
+                return get_object_or_404(table, **{table._meta.pk.name: id})
 
         def get_user(user_id):
             if user_id == "0":
@@ -316,7 +321,7 @@ def verifie_purchase_order_info(request):
 
         # Purchase Order
         purchase_order_id = request.POST["purchase_order_id"]
-        state = get_info(State, name=request.POST["states"])
+        state = get_info(State, id=request.POST["states"])
         reception_date = request.POST.get("reception", "")
         impression = request.POST["impression"]
         try:
@@ -433,7 +438,10 @@ def verifie_purchase_order_info(request):
 @login_required
 def cancel_purchase_order(request, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
-    purchase_order.state_fk = State.objects.get(state_id=ORDER_CANCEL_FK)
+    if ORDER_CANCEL_FK != None:
+        purchase_order.state_fk = State.objects.get(state_id=ORDER_CANCEL_FK)
+    else:
+        purchase_order.state_fk = State.objects.get(state_id=State.objects.filter(is_cancel_order=True).first().state_id)
     purchase_order.save()
 
     return redirect("home_all_personnal_purchase_order")
