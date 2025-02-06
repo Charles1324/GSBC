@@ -229,6 +229,7 @@ class PurchaseOrder(models.Model):
     email = models.CharField(max_length=250, blank=True, null=True)
     phone = models.CharField(max_length=14)
     order_number = models.CharField(max_length=100, blank=True, null=True)
+    no_stock = models.CharField(max_length=100, blank=True, null=True)
     specification = models.CharField(max_length=750, blank=True, null=True)
     preparation_fk = models.ForeignKey(Preparation, models.DO_NOTHING, db_column='preparation_fk', blank=True, null=True)
     info_by_fk = models.ForeignKey(AuthUser, models.DO_NOTHING, db_column='info_by_fk')
@@ -243,6 +244,7 @@ class PurchaseOrder(models.Model):
     image_one = models.FileField(upload_to='images/', blank=True, null=True)
     image_two = models.FileField(upload_to='images/', blank=True, null=True)
     image_three = models.FileField(upload_to='images/', blank=True, null=True)
+    is_invoice = models.IntegerField()
 
     class Meta:
         managed = False

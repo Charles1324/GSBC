@@ -53,7 +53,7 @@
         <div>
             <table class="table table-striped">
                 <thead>
-                    <tr>
+                    <tr class="text-center">
                         <th scope="col">ID</th>
                         <th scope="col">Client</th>
                         <th scope="col">Responsable</th>
@@ -67,7 +67,7 @@
                 </thead>
                 <tbody>
                     {% for purchase_order in page_obj %}
-                        <tr>
+                        <tr class="text-center">
                             <td scope="row">{{ purchase_order.order_id }}</td>
                             <td scope="row">{{ purchase_order.customer }}</td>
                             <td scope="row">{{ purchase_order.responsible }}</td>

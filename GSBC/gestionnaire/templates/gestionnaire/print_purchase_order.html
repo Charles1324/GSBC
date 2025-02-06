@@ -200,74 +200,7 @@
                     <label>Date : {% if advised_date == "None" %}_____________________{% else %}{{ advised_date }}{% endif %}</label>
                 </div>
             </div>
-        </div>
-    
-        <div id="final_verification" class="p-2 rounded mt-3" style="font-size: 13px;">
-            <h5 class="text-center">Vérification finale</h5>
-            <div class="d-flex justify-content-center">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="check_dimension" value="check_dimension" id="check_dimension" {% if purchase_order.all_verification %}checked required{% endif %}>
-                    <label class="form-check-label" for="check_dimension">Vérifier dimensions</label>
-                </div>
-                <h6 class="mb-0 mx-2">|</h6>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="check_annoying_elements" id="check_annoying_elements" {% if purchase_order.all_verification %}checked required{% endif %}>
-                    <label class="form-check-label" for="check_annoying_elements">Vérifier éléments gênants</label>
-                </div>
-                <h6 class="mb-0 mx-2">|</h6>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="customer_approval" id="customer_approval" {% if purchase_order.all_verification %}checked required{% endif %}>
-                    <label class="form-check-label" for="customer_approval" title="Montage/Couleurs/Prix">Approbation du client</label>
-                </div>
-                <h6 class="mb-0 mx-2">|</h6>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="overlap" id="overlap" {% if purchase_order.all_verification %}checked required{% endif %}>
-                    <label class="form-check-label" for="overlap">Overlap</label>
-                </div>
-                <h6 class="mb-0 mx-2">|</h6>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="bleed" id="bleed" {% if purchase_order.all_verification %}checked required{% endif %}>
-                    <label class="form-check-label" for="bleed">Bleed</label>
-                </div>
-                <h6 class="mb-0 mx-2">|</h6>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="quality_picture_and_logo" id="quality_picture_and_logo" {% if purchase_order.all_verification %}checked required{% endif %}>
-                    <label class="form-check-label" for="quality_picture_and_logo">Qualité images et logos</label>
-                </div>
-            </div>
-            <div class="d-flex justify-content-center">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="name_tiles" id="name_tiles" {% if purchase_order.all_verification %}checked required{% endif %}>
-                    <label class="form-check-label" for="name_tiles">Nommer tuiles</label>
-                </div>
-                <h6 class="mb-0 mx-2">|</h6>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="good_material" id="good_material" {% if purchase_order.all_verification %}checked required{% endif %}>
-                    <label class="form-check-label" for="good_material">Bon matériel</label>
-                </div>
-                <h6 class="mb-0 mx-2">|</h6>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="test_print" id="test_print" {% if purchase_order.all_verification %}checked required{% endif %}>
-                    <label class="form-check-label" for="test_print">Test d'impression</label>
-                </div>
-                <h6 class="mb-0 mx-2">|</h6>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="detailed_plan" id="detailed_plan" {% if purchase_order.all_verification %}checked required{% endif %}>
-                    <label class="form-check-label" for="detailed_plan" title="Dimensions/Overlap/Bleed">Plan détaillé</label>
-                </div>
-                <h6 class="mb-0 mx-2">|</h6>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="clear_purchase_order" id="clear_purchase_order" {% if purchase_order.all_verification %}checked required{% endif %}>
-                    <label class="form-check-label" for="clear_purchase_order">Bon de commande clair</label>
-                </div>
-                <h6 class="mb-0 mx-2">|</h6>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="backup_in_right_place" id="backup_in_right_place" {% if purchase_order.all_verification %}checked{% endif %}>
-                    <label class="form-check-label" for="backup_in_right_place" title="Dimensions/Overlap/Bleed">Sauvegarde au bon endroit</label>
-                </div>
-            </div>
-        </div>
-            
+        </div>    
     </section>
     
     <script>
