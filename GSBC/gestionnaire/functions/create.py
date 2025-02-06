@@ -21,6 +21,7 @@ def create_purchase_order(data):
         email = purchase_order["email"],
         phone = purchase_order["phone"],
         order_number = purchase_order["order_number"],
+        no_stock = purchase_order["no_stock"],
         specification = purchase_order["specification"],
         info_by_fk = purchase_order["info_by"],
         made_by_fk = purchase_order["made_by"],

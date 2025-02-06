@@ -146,7 +146,7 @@ class TestGestionnaireViews(TestCase):
             "responsible" : "test",
             "email" : "test",
             "phone" : self.purchase_order.phone,
-            "orderNumber" : "test",
+            "order_number" : "test",
             "specification" : "test",
             "information_by" : 1,
             "made_by" : 1,

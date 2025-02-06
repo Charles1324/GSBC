@@ -82,8 +82,8 @@
                 <input type="text" onkeydown="preventString()" maxlength="14" class="form-control h-0" id="phone" name="phone" value="{{ purchase_order.phone }}" required {% if method == "view" %}disabled{% endif %}>
             </div>
             <div class="mb-3 me-2">
-                <label for="orderNumber" class="form-label mb-1">NO d'ordre</label>
-                <input type="text" class="form-control h-0" id="orderNumber" name="orderNumber" {% if purchase_order.order_number != None %}value="{{ purchase_order.order_number }}"{% endif %} {% if method == "view" %}disabled{% endif %}>
+                <label for="order_number" class="form-label mb-1">NO d'ordre</label>
+                <input type="text" class="form-control h-0" id="order_number" name="order_number" {% if purchase_order.order_number != None %}value="{{ purchase_order.order_number }}"{% endif %} {% if method == "view" %}disabled{% endif %}>
             </div>
         </div>
 

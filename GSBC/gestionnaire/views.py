@@ -334,7 +334,8 @@ def verifie_purchase_order_info(request):
         responsible = request.POST["responsible"]
         email = request.POST["email"]
         phone = request.POST["phone"]
-        orderNumber = request.POST["orderNumber"]
+        order_number = request.POST["order_number"]
+        no_stock = request.POST["no_stock"]
         specification = request.POST["specification"]
         info_by = get_user(request.POST["information_by"])
         made_by = get_user(request.POST["made_by"])
@@ -379,7 +380,8 @@ def verifie_purchase_order_info(request):
             "responsible" : responsible,
             "email" : email,
             "phone" : phone,
-            "order_number" : orderNumber,
+            "order_number" : order_number,
+            "no_stock" : no_stock,
             "specification" : specification,
             "info_by" : info_by,
             "made_by" : made_by,

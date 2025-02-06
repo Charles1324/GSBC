@@ -17,6 +17,7 @@ def update_purchase_order(data, purchase_id):
     purchase_order.email = data["purchase_order"]["email"]
     purchase_order.phone = data["purchase_order"]["phone"]
     purchase_order.order_number = data["purchase_order"]["order_number"]
+    purchase_order.no_stock = data["purchase_order"]["no_stock"]
     purchase_order.specification = data["purchase_order"]["specification"]
     purchase_order.info_by_fk = data["purchase_order"]["info_by"]
     purchase_order.made_by_fk = data["purchase_order"]["made_by"]
