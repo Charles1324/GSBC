@@ -269,6 +269,7 @@ class Migration(migrations.Migration):
                 ('email', models.CharField(blank=True, max_length=250, null=True)),
                 ('phone', models.CharField(max_length=14)),
                 ('order_number', models.CharField(blank=True, max_length=100, null=True)),
+                ('no_stock', models.CharField(blank=True, max_length=100, null=True)),
                 ('specification', models.CharField(blank=True, max_length=750, null=True)),
                 ('preparation_fk', models.IntegerField(blank=True, null=True)),
                 ('info_by_fk', models.IntegerField()),
@@ -283,6 +284,7 @@ class Migration(migrations.Migration):
                 ('image_one', models.FileField(blank=True, null=True, upload_to='images/')),
                 ('image_two', models.FileField(blank=True, null=True, upload_to='images/')),
                 ('image_three', models.FileField(blank=True, null=True, upload_to='images/')),
+                ('is_invoice', models.IntegerField()),
             ],
             options={
                 'db_table': 'purchase_order',

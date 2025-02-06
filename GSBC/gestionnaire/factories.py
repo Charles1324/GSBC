@@ -27,6 +27,7 @@ class PurchaseOrderFactory(factory.django.DjangoModelFactory):
     order_date = timezone.now()
     customer = factory.Faker("first_name")
     phone = factory.Faker("phone_number")
+    is_invoice = False
 
 
 class StateFactory(factory.django.DjangoModelFactory):

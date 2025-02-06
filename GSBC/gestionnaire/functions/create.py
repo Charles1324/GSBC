@@ -35,6 +35,7 @@ def create_purchase_order(data):
         image_one = data["images"][0] if data["images"] != "" else "",
         image_two = data["images"][1] if data["images"] != "" else "",
         image_three = data["images"][2] if data["images"] != "" else "",
+        is_invoice = False,
     )
 
     create_final_verification(new_purchase_order.order_id, all_checked_verification)
