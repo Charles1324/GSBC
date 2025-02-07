@@ -36,6 +36,9 @@ urlpatterns = [
     # LOGIN
     path('accounts/login/', views.custom_login, name='login_page'),
     path('logout/', views.custom_logout, name='logout'),
+
+    # TEST AJAX
+    path('cancelorderajax/', views.cancel_purchase_order_ajax, name='cancel_purchase_order_ajax'),
 ]
 
 if settings.DEBUG:

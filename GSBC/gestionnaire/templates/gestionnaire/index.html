@@ -68,7 +68,7 @@
                 <tbody>
                     {% for purchase_order in page_obj %}
                         <tr class="text-center">
-                            <td scope="row">{{ purchase_order.order_id }}</td>
+                            <td id="purchase_id" scope="row">{{ purchase_order.order_id }}</td>
                             <td scope="row">{{ purchase_order.customer }}</td>
                             <td scope="row">{{ purchase_order.responsible }}</td>
                             <td scope="row">{{ purchase_order.made_by_fk.first_name }} {{ purchase_order.made_by_fk.last_name }}</td>
@@ -79,8 +79,11 @@
                             <td scope="row">
                                 <a class="btn btn-dark mt-auto btn-sm" href="/viewpurchaseorder/{{ purchase_order.order_id }}">Détail</a>
                                 <a class="btn btn-success mt-auto btn-sm" href="/editpurchaseorder/{{ purchase_order.order_id }}">Éditer</a>
-                                {% if purchase_order.state_fk.name != "Commande annuler" and purchase_order.state_fk.name != "Commande terminer" %}
+                                <!-- {% if purchase_order.state_fk.name != "Commande annuler" and purchase_order.state_fk.name != "Commande terminer" %}
                                     <a class="btn btn-danger mt-auto btn-sm" href="/cancelpurchaseorder/{{ purchase_order.order_id }}">Annuler</a>
+                                {% endif%} -->
+                                {% if purchase_order.state_fk.name != "Commande annuler" and purchase_order.state_fk.name != "Commande terminer" %}
+                                    <button id="cancel" type="button" class="btn btn-danger mt-auto btn-sm">Annuler</button>
                                 {% endif%}
                             </td>
                         </tr>
@@ -106,4 +109,121 @@
         </div>
 
     </section>
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function removePurchaseOrder() {
+            console.log("remove");
+            Swal.fire({
+                title: "Entrer la raison de l'annulation.",
+                input: "text",
+                inputAttributes: {
+                    maxlength: 250,  // Limite le nombre de caractères à 100
+                },
+                showCancelButton: true,
+                cancelButtonText: "Annuler",
+                cancelButtonColor : "#dc3545",
+                confirmButtonText: "Confirmer",
+                confirmButtonColor: "#198754",
+                showLoaderOnConfirm: true,
+                backdrop: `
+                    rgba(0,0,0,0.4)
+                    url("/static/media/images/cat-nyan-cat.gif")
+                    left top
+                    no-repeat
+                `,
+                preConfirm: async (reason) => {
+                    if (!reason) {
+                        Swal.showValidationMessage('La raison est obligatoire');
+                        return false;
+                    }
+                    try {
+                        const csrf_token = document.querySelector('[name="csrfmiddlewaretoken"]').value;
+                        const item = this.parentElement.parentElement;
+                        const purchase_id = item.querySelector("#purchase_id").textContent;
+                        
+                        const data = {
+                            "purchase_id" : purchase_id,
+                            "reason" : reason,
+
+                        };
+                        $.ajax({
+                            type: 'POST',
+                            url: '/cancelorderajax/',
+                            headers: {
+                                'X-CSRFToken': csrf_token
+                            },
+                            data: data,
+                            success: function(response) {
+                                console.log(response);
+                            },
+                            error: function(error) {
+                                console.log(error);
+                            },
+                            cache: false,
+                        });
+
+                        item.remove();
+                        const Toast = Swal.mixin({
+                            toast: true,
+                            position: "top-end",
+                            showConfirmButton: false,
+                            timer: 2000,
+                            timerProgressBar: true,
+                        });
+                        Toast.fire({
+                            icon: "success",
+                            title: "Commande annulé avec succès!"
+                        });
+                    } catch (error) {
+                    Swal.showValidationMessage(`
+                        Request failed: ${error}
+                    `);
+                    }
+                },
+            });
+        }
+
+        function modalCancelOrder(){
+            const cancel_buttons = document.querySelectorAll("#cancel");
+            cancel_buttons.forEach((button) => {
+                button.removeEventListener("click", removePurchaseOrder);
+                button.addEventListener("click", removePurchaseOrder);
+            });
+        }
+
+        modalCancelOrder();
+
+
+        const data = {};
+        data.append("csrfmiddlewaretoken", csrf[0].value);
+        data.append('purchase_id', purchase_id.value);
+        
+        $.ajax({
+            type: 'GET',
+            url: '/cancelorderajax/',
+            data: data,
+            success: function(response) {
+                console.log(response);
+            },
+            error: function(error) {
+                console.log(error);
+            },
+            cache: false,
+            contentType: false,
+            processData: false,
+        });
+
+        // function cancelPurchaseOrder() {
+        //     var xhttp = new XMLHttpRequest();
+        //     xhttp.onreadystatechange = function() {
+        //         if (this.readyState == 4 && this.status == 200) {
+        //             console.log(this.responseText);
+        //         }
+        //     };
+        //     xhttp.open("GET", "/testajax");
+        //     xhttp.send();
+        // }
+    </script>
 {% endblock %}

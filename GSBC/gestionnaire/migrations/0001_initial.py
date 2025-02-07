@@ -259,6 +259,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('order_id', models.AutoField(primary_key=True, serialize=False)),
                 ('state_fk', models.IntegerField()),
+                ('cancel_reason', models.CharField(max_length=250, blank=True, null=True)),
                 ('order_date', models.DateField()),
                 ('impression', models.DateField(blank=True, null=True)),
                 ('kind_fk', models.IntegerField()),

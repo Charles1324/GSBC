@@ -449,6 +449,29 @@ def cancel_purchase_order(request, purchase_id):
     return redirect("home_all_personnal_purchase_order")
 
 
+@login_required
+def cancel_purchase_order_ajax(request):
+    if request.method == "POST":
+        purchase_id = request.POST.get("purchase_id")
+        reason = request.POST.get("reason")
+
+        try:
+            purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
+        except:
+            messages.error(request, "Une erreur est survenue lors de la tentative d'annulation de la commande.")
+            return redirect("home_all_personnal_purchase_order")
+        
+        if ORDER_CANCEL_FK != None:
+            purchase_order.state_fk = State.objects.get(state_id=ORDER_CANCEL_FK)
+        else:
+            purchase_order.state_fk = State.objects.get(state_id=State.objects.filter(is_cancel_order=True).first().state_id)
+        
+        purchase_order.cancel_reason = reason
+        purchase_order.save()
+
+    return redirect("home_all_personnal_purchase_order")
+
+
 # This view is use for print a purchase order.
 # Take 1 argument (1- purchase order id).
 @login_required

@@ -219,6 +219,7 @@ class Preparation(models.Model):
 class PurchaseOrder(models.Model):
     order_id = models.AutoField(primary_key=True)
     state_fk = models.ForeignKey('State', models.DO_NOTHING, db_column='state_fk')
+    cancel_reason = models.CharField(max_length=250, blank=True, null=True)
     order_date = models.DateField()
     impression = models.DateField(blank=True, null=True)
     kind_fk = models.ForeignKey(Kind, models.DO_NOTHING, db_column='kind_fk')
