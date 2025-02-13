@@ -1,11 +1,12 @@
-from datetime import datetime
-from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
 from django.core.paginator import Paginator
 from django.db.models import Q
-from functools import reduce
+from django.http import JsonResponse
+from django.conf import settings
+
 
 from .models import *
 
@@ -13,7 +14,9 @@ from gestionnaire.functions.update import update_purchase_order
 from gestionnaire.functions.create import create_purchase_order
 from gestionnaire.functions.others import calcul_total
 
-from django.conf import settings
+from datetime import datetime
+from random import random
+from functools import reduce
 import os
 
 try:
@@ -25,6 +28,50 @@ try:
 except:
     ORDER_FINISH_FK = None
 PAGE_SIZE = 13
+
+
+def bulk_creat_order(num_bulk=10):
+    customers = [
+        "Charles",
+        "McDo",
+        "IGA",
+        "PSC",
+        "ROUGE",
+        "MTG Crawler"
+    ]
+    for i in range(num_bulk):
+        purchase_order = PurchaseOrder.objects.create(
+            state_fk = State.objects.get(state_id=4),
+            order_date = datetime.today().date(),
+            impression = datetime.today().date(),
+            kind_fk = Kind.objects.get(kind_id=1),
+            appointment_date = datetime.today().date(),
+            delivery_date = datetime.today().date(),
+            customer = customers[int(random() * 6)],
+            phone = "5145555555",
+            info_by_fk = AuthUser.objects.get(id=1),
+            all_verification = False,
+            is_invoice = False,
+        )
+        FinalVerifications.objects.create(
+            order_fk = purchase_order.order_id,
+            check_dimensions = True,
+            check_annoying_elements = True,
+            customer_approval = True,
+            overlap = True,
+            bleed = True,
+            quality_picture_and_logo = True,
+            name_tiles = True,
+            good_material = True,
+            test_print = True,
+            detailed_plan = True,
+            clear_purchase_order = True,
+            backup_in_right_place = True,
+        )
+        i+=1
+
+        if i == num_bulk:
+            break
 
 
 # This view is for show all assign purchase order
@@ -451,9 +498,13 @@ def cancel_purchase_order(request, purchase_id):
 
 @login_required
 def cancel_purchase_order_ajax(request):
+    bulk_creat_order(20)
     if request.method == "POST":
         purchase_id = request.POST.get("purchase_id")
         reason = request.POST.get("reason")
+        show_all_order = request.POST.get("show_all_order")
+
+        page_number = request.POST.get("current_page")
 
         try:
             purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
@@ -465,11 +516,44 @@ def cancel_purchase_order_ajax(request):
             purchase_order.state_fk = State.objects.get(state_id=ORDER_CANCEL_FK)
         else:
             purchase_order.state_fk = State.objects.get(state_id=State.objects.filter(is_cancel_order=True).first().state_id)
-        
+
         purchase_order.cancel_reason = reason
         purchase_order.save()
 
-    return redirect("home_all_personnal_purchase_order")
+        try:
+            my_user = request.user
+        except:
+            my_user = "*** Error ***"
+            messages.error(request, "Une erreur est survenur lors du chargement de cette page.")
+
+        if show_all_order:
+            base_query = PurchaseOrder.objects.all().exclude(state_fk=ORDER_CANCEL_FK).exclude(state_fk=ORDER_FINISH_FK).order_by("-order_id")
+        else:
+            base_query = PurchaseOrder.objects.all().exclude(state_fk=ORDER_CANCEL_FK).exclude(state_fk=ORDER_FINISH_FK).order_by("-order_id").filter(made_by_fk=my_user.id)
+        
+        paginator = Paginator(base_query, PAGE_SIZE)
+        page_obj = paginator.get_page(page_number)
+
+        orders_data = []
+        for order in page_obj:
+            orders_data.append({
+                "order_id" : order.order_id,
+                "customer" : order.customer,
+                "responsible" : order.responsible,
+                "made_by_fk" : order.made_by_fk.id if order.made_by_fk else None,
+                "state" : order.state_fk.state_id,
+                "kind" : order.kind_fk.kind_id,
+                "delivery_date" : order.delivery_date if order.kind_fk.name != "appointment" else order.appointment_date,
+                "order_date" : order.order_date,
+            })
+
+    return JsonResponse({
+        "orders" : orders_data,
+        "has_previous" : page_obj.has_previous(),
+        "has_next" : page_obj.has_next(),
+        'current_page': page_obj.number,
+        "total_pages" : page_obj.paginator.num_pages,     
+    })
 
 
 # This view is use for print a purchase order.

@@ -29,6 +29,7 @@
 
             <div>
                 <a href="/newpurchaseorder/" type="submit" class="btn btn-outline-dark">Nouveau bon de commande</a>
+                <input type="number" name="" id="show_all_order" value="{% if show_all_order %}1{% endif %}" hidden disabled>
                 {% if show_all_order %}
                     <a href="/" type="submit" class="btn btn-dark">Toutes les commandes</a>
                 {% else %}
@@ -84,6 +85,10 @@
                                 {% endif%} -->
                                 {% if purchase_order.state_fk.name != "Commande annuler" and purchase_order.state_fk.name != "Commande terminer" %}
                                     <button id="cancel" type="button" class="btn btn-danger mt-auto btn-sm">Annuler</button>
+                                {% endif%}
+                                {% if purchase_order.state_fk.name == "Commande annuler" %}
+                                    <p id="reason" hidden>{{ purchase_order.cancel_reason }}</p>
+                                    <button id="reason" type="button" class="btn btn-danger mt-auto btn-sm">Raison</button>
                                 {% endif%}
                             </td>
                         </tr>
@@ -142,12 +147,16 @@
                         const csrf_token = document.querySelector('[name="csrfmiddlewaretoken"]').value;
                         const item = this.parentElement.parentElement;
                         const purchase_id = item.querySelector("#purchase_id").textContent;
+                        const show_all_order = document.querySelector("#show_all_order").value;
+                        const current_page = new URLSearchParams(window.location.search).get('page') || 1;
                         
                         const data = {
                             "purchase_id" : purchase_id,
                             "reason" : reason,
-
+                            "show_all_order" : show_all_order,
+                            "current_page" : current_page,
                         };
+                        
                         $.ajax({
                             type: 'POST',
                             url: '/cancelorderajax/',
@@ -157,6 +166,27 @@
                             data: data,
                             success: function(response) {
                                 console.log(response);
+                                $('table tbody').empty();
+
+                                response.orders.forEach(function(order) {
+                                    $('table tbody').append(
+                                        `<tr class="text-center">
+                                            <td>${order.order_id}</td>
+                                            <td>${order.customer}</td>
+                                            <td>${order.responsible}</td>
+                                            <td>${order.made_by}</td>
+                                            <td>${order.state}</td>
+                                            <td>${order.kind}</td>
+                                            <td>${order.delivery_date}</td>
+                                            <td>${order.order_date}</td>
+                                            <td>
+                                                <a class="btn btn-dark mt-auto btn-sm" href="/viewpurchaseorder/${order.order_id}">Détail</a>
+                                                <a class="btn btn-success mt-auto btn-sm" href="/editpurchaseorder/${order.order_id}">Éditer</a>
+                                                <button class="btn btn-danger mt-auto btn-sm" onclick="annulerCommande(${order.order_id})">Annuler</button>
+                                            </td>
+                                        </tr>`
+                                    );
+                                });
                             },
                             error: function(error) {
                                 console.log(error);
@@ -164,7 +194,7 @@
                             cache: false,
                         });
 
-                        item.remove();
+                        // item.remove();
                         const Toast = Swal.mixin({
                             toast: true,
                             position: "top-end",
@@ -185,12 +215,54 @@
             });
         }
 
+        function showReasonCancel() {
+            const reason = this.parentElement.querySelector("#reason").textContent;
+            Swal.fire({
+                title: "Raison de l'annulation",
+                text: reason,
+                inputAttributes: {
+                    maxlength: 250,  // Limite le nombre de caractères à 100
+                },
+                confirmButtonText: "Fermer",
+                confirmButtonColor: "#198754",
+                showLoaderOnConfirm: true,
+                preConfirm: async (reason) => {
+                    if (!reason) {
+                        Swal.showValidationMessage('La raison est obligatoire');
+                        return false;
+                    }
+                    try {
+                        const item = this.parentElement.parentElement;
+                        const purchase_id = item.querySelector("#purchase_id").textContent;
+                        const show_all_order = document.querySelector("#show_all_order").value;
+                        const current_page = new URLSearchParams(window.location.search).get('page') || 1;
+                        
+                    } catch (error) {
+                    Swal.showValidationMessage(`
+                        Request failed: ${error}
+                    `);
+                    }
+                },
+            });
+        }
+
         function modalCancelOrder(){
             const cancel_buttons = document.querySelectorAll("#cancel");
-            cancel_buttons.forEach((button) => {
-                button.removeEventListener("click", removePurchaseOrder);
-                button.addEventListener("click", removePurchaseOrder);
-            });
+            const reason_buttons = document.querySelectorAll("#reason");
+
+            if (cancel_buttons) {
+                cancel_buttons.forEach((button) => {
+                    button.removeEventListener("click", removePurchaseOrder);
+                    button.addEventListener("click", removePurchaseOrder);
+                });
+            }
+
+            if (reason_buttons) {
+                reason_buttons.forEach((button) => {
+                    button.removeEventListener("click", showReasonCancel);
+                    button.addEventListener("click", showReasonCancel);
+                });
+            }
         }
 
         modalCancelOrder();
@@ -214,16 +286,5 @@
             contentType: false,
             processData: false,
         });
-
-        // function cancelPurchaseOrder() {
-        //     var xhttp = new XMLHttpRequest();
-        //     xhttp.onreadystatechange = function() {
-        //         if (this.readyState == 4 && this.status == 200) {
-        //             console.log(this.responseText);
-        //         }
-        //     };
-        //     xhttp.open("GET", "/testajax");
-        //     xhttp.send();
-        // }
     </script>
 {% endblock %}
