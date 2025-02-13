@@ -27,6 +27,7 @@ try:
     ORDER_FINISH_FK = get_object_or_404(State, is_finish_order=True).state_id
 except:
     ORDER_FINISH_FK = None
+    
 PAGE_SIZE = 13
 
 
@@ -484,18 +485,20 @@ def verifie_purchase_order_info(request):
 
 # This view is use for cancel a purchase order.
 # Take 1 argument (1- purchase order id).
-@login_required
-def cancel_purchase_order(request, purchase_id):
-    purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
-    if ORDER_CANCEL_FK != None:
-        purchase_order.state_fk = State.objects.get(state_id=ORDER_CANCEL_FK)
-    else:
-        purchase_order.state_fk = State.objects.get(state_id=State.objects.filter(is_cancel_order=True).first().state_id)
-    purchase_order.save()
+# @login_required
+# def cancel_purchase_order(request, purchase_id):
+#     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
+#     if ORDER_CANCEL_FK != None:
+#         purchase_order.state_fk = State.objects.get(state_id=ORDER_CANCEL_FK)
+#     else:
+#         purchase_order.state_fk = State.objects.get(state_id=State.objects.filter(is_cancel_order=True).first().state_id)
+#     purchase_order.save()
 
-    return redirect("home_all_personnal_purchase_order")
+#     return redirect("home_all_personnal_purchase_order")
 
 
+# This view is use for cancel a purchase order.
+# Return a JsonResponse with all purchase order updated.
 @login_required
 def cancel_purchase_order_ajax(request):
     # bulk_creat_order(20)
@@ -512,13 +515,22 @@ def cancel_purchase_order_ajax(request):
             messages.error(request, "Une erreur est survenue lors de la tentative d'annulation de la commande.")
             return redirect("home_all_personnal_purchase_order")
         
-        if ORDER_CANCEL_FK != None:
-            purchase_order.state_fk = State.objects.get(state_id=ORDER_CANCEL_FK)
-        else:
-            purchase_order.state_fk = State.objects.get(state_id=State.objects.filter(is_cancel_order=True).first().state_id)
-
-        purchase_order.cancel_reason = reason
-        purchase_order.save()
+        try:
+            order_cancel_fk = State.objects.get(state_id=State.objects.filter(is_cancel_order=True).first().state_id)
+            order_finish_fk = State.objects.get(state_id=State.objects.filter(is_finish_order=True).first().state_id)
+        except:
+            print("------------------------------------------------------------------------")
+            print("ERROR :: cancel_purchase_order_ajax - order_cancel_fk or order_finish_fk")
+            print("------------------------------------------------------------------------")
+        
+        try:
+            purchase_order.state_fk = order_cancel_fk
+            purchase_order.cancel_reason = reason
+            purchase_order.save()
+        except:
+            print("---------------------------------")
+            print("ERROR :: cancel_purchase_order_ajax - Impossible d'enregistrer la modification")
+            print("---------------------------------")
 
         try:
             my_user = request.user
@@ -527,22 +539,27 @@ def cancel_purchase_order_ajax(request):
             messages.error(request, "Une erreur est survenur lors du chargement de cette page.")
 
         if show_all_order:
-            base_query = PurchaseOrder.objects.all().exclude(state_fk=ORDER_CANCEL_FK).exclude(state_fk=ORDER_FINISH_FK).order_by("-order_id")
+            base_query = PurchaseOrder.objects.all().exclude(state_fk=order_cancel_fk).exclude(state_fk=order_finish_fk).order_by("-order_id")
         else:
-            base_query = PurchaseOrder.objects.all().exclude(state_fk=ORDER_CANCEL_FK).exclude(state_fk=ORDER_FINISH_FK).order_by("-order_id").filter(made_by_fk=my_user.id)
+            base_query = PurchaseOrder.objects.all().exclude(state_fk=order_cancel_fk).exclude(state_fk=order_finish_fk).order_by("-order_id").filter(made_by_fk=my_user.id)
         
         paginator = Paginator(base_query, PAGE_SIZE)
         page_obj = paginator.get_page(page_number)
 
         orders_data = []
         for order in page_obj:
+            try:
+                made_by = f"{order.made_by_fk.first_name} {order.made_by_fk.last_name}" if order.made_by_fk else ""
+            except:
+                made_by = ""
+                
             orders_data.append({
                 "order_id" : order.order_id,
                 "customer" : order.customer,
-                "responsible" : order.responsible,
-                "made_by_fk" : order.made_by_fk.id if order.made_by_fk else None,
-                "state" : order.state_fk.state_id,
-                "kind" : order.kind_fk.kind_id,
+                "responsible" : order.responsible if order.responsible else "",
+                "made_by" : made_by,
+                "state" : order.state_fk.name,
+                "kind" : order.kind_fk.name,
                 "delivery_date" : order.delivery_date if order.kind_fk.name != "appointment" else order.appointment_date,
                 "order_date" : order.order_date,
             })

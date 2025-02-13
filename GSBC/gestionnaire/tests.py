@@ -2,6 +2,8 @@ from django.test import TestCase
 from .factories import *
 from django.urls import reverse
 
+from random import Random
+
 SUCCESS_MESSAGE_LEVEL = 25
 ERROR_MESSAGE_LEVEL = 40
 
@@ -10,6 +12,7 @@ class TestGestionnaireViews(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.superuser = UserFactory(is_superuser=True, is_staff=True)
+        cls.user = UserFactory(is_superuser=False, is_staff=True)
         cls.users = UserFactory.create_batch(2)
 
         cls.ORDER_CANCEL_FK = StateFactory(name="Cancel", is_finish_order=False, is_cancel_order=True)
@@ -17,6 +20,8 @@ class TestGestionnaireViews(TestCase):
 
         cls.states = StateFactory.create_batch(7)
         cls.kind = KindFactory()
+        cls.purchases_orders_not_assign = PurchaseOrderFactory.create_batch(10, state_fk=cls.states[0], kind_fk=cls.kind, info_by_fk=cls.superuser, all_verification=False)
+        cls.purchases_orders_assing = PurchaseOrderFactory.create_batch(10, state_fk=cls.states[0], kind_fk=cls.kind, info_by_fk=cls.superuser, made_by_fk=cls.user, all_verification=False)
         cls.purchase_order = PurchaseOrderFactory(state_fk=cls.states[0], kind_fk=cls.kind, info_by_fk=cls.superuser, all_verification=False)
         cls.order_description = OrderDescriptionFactory(order_fk=cls.purchase_order.order_id)
         cls.final_verifications = FinalVerificationsFactory(order_fk=cls.purchase_order.order_id)
@@ -24,7 +29,7 @@ class TestGestionnaireViews(TestCase):
         cls.supports = SupportFactory.create_batch(3)
         cls.laminateds = LaminatedFactory.create_batch(3)
         cls.materials = MaterialFactory.create_batch(3)
-        cls.preparations = PreparationFactory.create_batch(3)        
+        cls.preparations = PreparationFactory.create_batch(3)
     
 
     def test_view_show_purchase_order(self):
@@ -235,18 +240,39 @@ class TestGestionnaireViews(TestCase):
         self.assertEqual(msgs[0].level, SUCCESS_MESSAGE_LEVEL)
 
 
-    def test_view_cancel_purchase_order(self):
-        url = reverse("cancel_purchase_order", kwargs={"purchase_id" : self.purchase_order.order_id})
-        
+    def test_view_cancel_purchase_order_ajax(self):
+        url = reverse("cancel_purchase_order_ajax")
+
+        data = {
+            "purchase_id" : self.purchase_order.order_id,
+            "reason" : "I love potatoes <3",
+            "show_all_order" : "1",
+            "current_page" : 1,
+        }
+
         # Test with no user connected
-        response = self.client.get(url)
+        response = self.client.post(url, data)
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, f"/accounts/login/?next=/cancelpurchaseorder/{self.purchase_order.order_id}")
+        self.assertEqual(response.url, "/accounts/login/?next=/cancelorderajax/")
 
         # Test with user connected
-        self.client.login(username=self.superuser.username, password="1234")
-        response = self.client.get(url)
-        purchase_order = PurchaseOrder.objects.get(order_id=self.purchase_order.order_id)
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, "/")
-        self.assertNotEqual(purchase_order.state_fk.state_id, self.states[0])
+        self.client.login(username=self.user.username, password="1234")
+
+        # Test get all PO
+        response = self.client.post(url, data)
+        response_data = response.json()
+        total_po_get = len(response_data["orders"])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/json')
+        self.assertEqual(total_po_get, 13)
+
+        data["purchase_id"] = self.purchases_orders_assing[0].order_id
+        data["show_all_order"] = ""
+
+        # Test get assign PO
+        response = self.client.post(url, data)
+        response_data = response.json()
+        total_po_get = len(response_data["orders"])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/json')
+        self.assertEqual(total_po_get, 9)
