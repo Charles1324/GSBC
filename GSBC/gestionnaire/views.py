@@ -498,7 +498,7 @@ def cancel_purchase_order(request, purchase_id):
 
 @login_required
 def cancel_purchase_order_ajax(request):
-    bulk_creat_order(20)
+    # bulk_creat_order(20)
     if request.method == "POST":
         purchase_id = request.POST.get("purchase_id")
         reason = request.POST.get("reason")
