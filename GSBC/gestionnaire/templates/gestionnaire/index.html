@@ -80,13 +80,10 @@
                             <td scope="row">
                                 <a class="btn btn-dark mt-auto btn-sm" href="/viewpurchaseorder/{{ purchase_order.order_id }}">Détail</a>
                                 <a class="btn btn-success mt-auto btn-sm" href="/editpurchaseorder/{{ purchase_order.order_id }}">Éditer</a>
-                                <!-- {% if purchase_order.state_fk.name != "Commande annuler" and purchase_order.state_fk.name != "Commande terminer" %}
-                                    <a class="btn btn-danger mt-auto btn-sm" href="/cancelpurchaseorder/{{ purchase_order.order_id }}">Annuler</a>
-                                {% endif%} -->
-                                {% if purchase_order.state_fk.name != "Commande annuler" and purchase_order.state_fk.name != "Commande terminer" %}
+                                {% if not purchase_order.state_fk.is_cancel_order and not purchase_order.state_fk.is_finish_order %}
                                     <button id="cancel" type="button" class="btn btn-danger mt-auto btn-sm">Annuler</button>
                                 {% endif%}
-                                {% if purchase_order.state_fk.name == "Commande annuler" %}
+                                {% if purchase_order.state_fk.is_cancel_order %}
                                     <p id="reason" hidden>{{ purchase_order.cancel_reason }}</p>
                                     <button id="reason" type="button" class="btn btn-danger mt-auto btn-sm">Raison</button>
                                 {% endif%}
