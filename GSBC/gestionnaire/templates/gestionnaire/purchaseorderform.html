@@ -17,6 +17,7 @@
             </div>
             {% endfor %}
         </div>
+        
         <form id="purchase_order_form" method="POST" action="{% url 'verifie_purchase_order_info' %}" enctype="multipart/form-data">
             {% csrf_token %}
             <input type="text" class="form-control h-0" id="purchase_order_id" name="purchase_order_id" value="{{ purchase_order.order_id }}" readonly hidden>
@@ -255,7 +256,8 @@
             <div class="d-flex align-items-center justify-content-center mt-4">
                 <div class="me-3 d-flex align-items-center">
                     {% if purchase_order.image_one %}
-                    <a href="{% static 'media/' %}{{ purchase_order.image_one }}" class="me-2" target="_blank"><img style="width: 75px;" src="{% static 'media/' %}{{ purchase_order.image_one }}" alt=""></a>
+                    <!-- <a href="{% static 'media/' %}{{ purchase_order.image_one }}" class="me-2" target="_blank"><img style="width: 75px;" src="{% static 'media/' %}{{ purchase_order.image_one }}" alt=""></a> -->
+                    <img style="width: 75px;" src="{% static 'media/' %}{{ purchase_order.image_one }}" alt="" onclick="showVisual('{% static 'media/' %}{{ purchase_order.image_one }}')">
                     {% endif %}
                     {% if method != "view" %}
                     <div>
@@ -268,7 +270,7 @@
                 </div>
                 <div class="me-3 d-flex align-items-center">
                     {% if purchase_order.image_two %}
-                    <a href="{% static 'media/' %}{{ purchase_order.image_two }}" class="me-2" target="_blank"><img style="width: 75px;" src="{% static 'media/' %}{{ purchase_order.image_two }}" alt=""></a>
+                    <img style="width: 75px;" src="{% static 'media/' %}{{ purchase_order.image_two }}" alt="" onclick="showVisual('{% static 'media/' %}{{ purchase_order.image_two }}')">
                     {% endif %}
                     {% if method != "view" %}
                     <div>
@@ -281,7 +283,7 @@
                 </div>
                 <div class="me-3 d-flex align-items-center">
                     {% if purchase_order.image_three %}
-                    <a href="{% static 'media/' %}{{ purchase_order.image_three }}" class="me-2" target="_blank"><img style="width: 75px;" src="{% static 'media/' %}{{ purchase_order.image_three }}" alt=""></a>
+                    <img style="width: 75px;" src="{% static 'media/' %}{{ purchase_order.image_three }}" alt="" onclick="showVisual('{% static 'media/' %}{{ purchase_order.image_three }}')">
                     {% endif %}
                     {% if method != "view" %}
                     <div>
@@ -594,6 +596,18 @@
                 totalPrice.textContent = total.toFixed(2) + " $";
             }
         });
+        
+        function showVisual(img) {
+            Swal.fire({
+                width: "auto",
+                imageUrl: img,
+                imageWidth: "auto",
+                imageHeight: "auto",
+                imageAlt: "A tall image",
+                showConfirmButton: false,
+                padding: "0 25px 15px 25px"
+            });
+        }
 
     </script>
 {% endblock %}

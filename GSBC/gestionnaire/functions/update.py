@@ -129,7 +129,7 @@ def compress_image(image_name):
     import os   
 
     if image_name != None:
-        DEFAULT_MAX_IMAGE_PIXELS = Image.MAX_IMAGE_PIXELS
+        DEFAULT_MAX_IMAGE_PIXELS = 89478485
         Image.MAX_IMAGE_PIXELS = 1000000000
         image_path = os.path.join("static/media", image_name)
         
