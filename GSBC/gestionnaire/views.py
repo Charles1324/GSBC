@@ -31,50 +31,6 @@ except:
 PAGE_SIZE = 13
 
 
-def bulk_creat_order(num_bulk=10):
-    customers = [
-        "Charles",
-        "McDo",
-        "IGA",
-        "PSC",
-        "ROUGE",
-        "MTG Crawler"
-    ]
-    for i in range(num_bulk):
-        purchase_order = PurchaseOrder.objects.create(
-            state_fk = State.objects.get(state_id=4),
-            order_date = datetime.today().date(),
-            impression = datetime.today().date(),
-            kind_fk = Kind.objects.get(kind_id=1),
-            appointment_date = datetime.today().date(),
-            delivery_date = datetime.today().date(),
-            customer = customers[int(random() * 6)],
-            phone = "5145555555",
-            info_by_fk = AuthUser.objects.get(id=1),
-            all_verification = False,
-            is_invoice = False,
-        )
-        FinalVerifications.objects.create(
-            order_fk = purchase_order.order_id,
-            check_dimensions = True,
-            check_annoying_elements = True,
-            customer_approval = True,
-            overlap = True,
-            bleed = True,
-            quality_picture_and_logo = True,
-            name_tiles = True,
-            good_material = True,
-            test_print = True,
-            detailed_plan = True,
-            clear_purchase_order = True,
-            backup_in_right_place = True,
-        )
-        i+=1
-
-        if i == num_bulk:
-            break
-
-
 # This view is for show all assign purchase order
 @login_required
 def show_all_personnal_purchase_order(request, customer=None):
@@ -229,6 +185,7 @@ def query_edit(purchase_order):
     query = reduce(lambda x, y: x | y, query)
 
     return query
+
 
 # This view is for update a purchase order.
 # Take 1 argument (1- purchase order id).
@@ -484,24 +441,9 @@ def verifie_purchase_order_info(request):
 
 
 # This view is use for cancel a purchase order.
-# Take 1 argument (1- purchase order id).
-# @login_required
-# def cancel_purchase_order(request, purchase_id):
-#     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
-#     if ORDER_CANCEL_FK != None:
-#         purchase_order.state_fk = State.objects.get(state_id=ORDER_CANCEL_FK)
-#     else:
-#         purchase_order.state_fk = State.objects.get(state_id=State.objects.filter(is_cancel_order=True).first().state_id)
-#     purchase_order.save()
-
-#     return redirect("home_all_personnal_purchase_order")
-
-
-# This view is use for cancel a purchase order.
 # Return a JsonResponse with all purchase order updated.
 @login_required
 def cancel_purchase_order_ajax(request):
-    # bulk_creat_order(20)
     if request.method == "POST":
         purchase_id = request.POST.get("purchase_id")
         reason = request.POST.get("reason")

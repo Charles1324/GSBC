@@ -118,3 +118,40 @@ def update_images(images, purchase_order):
     image_to_update.save()
 
     delete_image(all_actual_image_in_bd)
+
+    compress_image(image_one)
+    compress_image(image_two)
+    compress_image(image_three)
+
+
+def compress_image(image_name):
+    from PIL import Image
+    import os   
+
+    if image_name != None:
+        DEFAULT_MAX_IMAGE_PIXELS = Image.MAX_IMAGE_PIXELS
+        Image.MAX_IMAGE_PIXELS = 1000000000
+        image_path = os.path.join("static/media", image_name)
+        
+        try:
+            im = Image.open(image_path)
+
+            if (im.width * im.height) > DEFAULT_MAX_IMAGE_PIXELS:
+                new_width = int(im.width / 10)
+                new_height = int(im.height / 10)
+            else:
+                new_width = int(im.width / 5)
+                new_height = int(im.height / 5)
+            
+            im_resized = im.resize((new_width, new_height))
+            im_resized.save(f"static/media/{image_name}", quality=72)
+                
+
+        except Image.DecompressionBombError:
+            print("*************************************************************************************************")
+            print("Erreur :: update.py/compress_image :: L'image dépasse la limite des pixels autorisés par Pillow.")
+            print("*************************************************************************************************")
+        except Exception as e:
+            print("*************************************************************************************************")
+            print(f"Erreur :: update.py/compress_image :: Une erreur s'est produite lors de l'ouverture de l'image : {e}")
+            print("*************************************************************************************************")
