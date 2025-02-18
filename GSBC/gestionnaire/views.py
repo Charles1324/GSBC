@@ -14,7 +14,7 @@ from gestionnaire.functions.update import update_purchase_order
 from gestionnaire.functions.create import create_purchase_order
 from gestionnaire.functions.others import calcul_total
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from random import random
 from functools import reduce
 import os
@@ -252,6 +252,7 @@ def new_purchase_order(request):
         "method" : "create",
         "states" : State.objects.filter(is_active=True),
         "reception" : str(datetime.today().date()),
+        "date_two_weeks_later" : str(datetime.today().date() + timedelta(weeks=2)),
         "supports" : Supports.objects.filter(is_active=True),
         "laminates" : Laminated.objects.filter(is_active=True),
         "materials" : Material.objects.filter(is_active=True),
