@@ -263,25 +263,5 @@
         }
 
         modalCancelOrder();
-
-
-        const data = {};
-        data.append("csrfmiddlewaretoken", csrf[0].value);
-        data.append('purchase_id', purchase_id.value);
-        
-        $.ajax({
-            type: 'GET',
-            url: '/cancelorderajax/',
-            data: data,
-            success: function(response) {
-                console.log(response);
-            },
-            error: function(error) {
-                console.log(error);
-            },
-            cache: false,
-            contentType: false,
-            processData: false,
-        });
     </script>
 {% endblock %}
