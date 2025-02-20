@@ -222,6 +222,20 @@ class Migration(migrations.Migration):
             },
         ),
         migrations.CreateModel(
+            name='Notifications',
+            fields=[
+                ('notif_id', models.AutoField(primary_key=True, serialize=False)),
+                ('user_fk', models.IntegerField()),
+                ('message', models.CharField(max_length=255)),
+                ('is_read', models.IntegerField()),
+                ('created_at', models.DateField(blank=True, null=True)),
+            ],
+            options={
+                'db_table': 'notifications',
+                # 'managed': False,
+            },
+        ),
+        migrations.CreateModel(
             name='OrderDescription',
             fields=[
                 ('description_id', models.AutoField(primary_key=True, serialize=False)),
@@ -286,6 +300,7 @@ class Migration(migrations.Migration):
                 ('image_two', models.FileField(blank=True, null=True, upload_to='images/')),
                 ('image_three', models.FileField(blank=True, null=True, upload_to='images/')),
                 ('is_invoice', models.IntegerField()),
+                ('is_open', models.IntegerField()),
             ],
             options={
                 'db_table': 'purchase_order',

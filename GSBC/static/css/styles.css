@@ -6,3 +6,7 @@ header{
 #header_bc{
     padding: 25px;
 }
+
+.no-arrow::after {
+    display: none !important;
+}

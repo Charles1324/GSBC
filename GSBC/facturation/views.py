@@ -19,12 +19,6 @@ PAGE_SIZE = 13
 def show_purchase_order_invoice(request, customer=None):
     page_number = request.GET.get("page", 1)
 
-    try:
-        my_user = request.user
-    except:
-        my_user = "*** Error ***"
-        messages.error(request, "Une erreur est survenur lors du chargement de cette page.")
-
     base_query = PurchaseOrder.objects.filter(state_fk=ORDER_FINISH_FK).exclude(is_invoice=True).order_by("-order_id") | PurchaseOrder.objects.filter(state_fk=ORDER_CANCEL_FK).exclude(is_invoice=True).order_by("-order_id")
 
     if customer != None:
@@ -36,18 +30,12 @@ def show_purchase_order_invoice(request, customer=None):
     paginator = Paginator(base_query, PAGE_SIZE)
     page_obj = paginator.get_page(page_number)
 
-    data = {"my_user" : my_user, "page_obj" : page_obj, "customer" : customer}
+    data = {"page_obj" : page_obj, "customer" : customer}
     return render(request, "facturation/show_purchase_order_invoice.html", data)
 
 
 def show_billed_only(request, customer=None):
     page_number = request.GET.get("page", 1)
-
-    try:
-        my_user = request.user
-    except:
-        my_user = "*** Error ***"
-        messages.error(request, "Une erreur est survenur lors du chargement de cette page.")
 
     base_query = PurchaseOrder.objects.all().exclude(is_invoice=False).order_by("-order_id")
 
@@ -60,7 +48,7 @@ def show_billed_only(request, customer=None):
     paginator = Paginator(base_query, PAGE_SIZE)
     page_obj = paginator.get_page(page_number)
 
-    data = {"my_user" : my_user, "page_obj" : page_obj, "customer" : customer, "show_billed_only" : True}
+    data = {"page_obj" : page_obj, "customer" : customer, "show_billed_only" : True}
     return render(request, "facturation/show_purchase_order_invoice.html", data)
 
 
@@ -82,7 +70,7 @@ def search_customer_invoice(request):
         elif customer != "" and state == "":
             return redirect("search_purchase_order_invoice", customer)
 
-    messages.error(request, "Une erreur est survenue!", {"my_user" : request.user})
+    messages.error(request, "Une erreur est survenue!")
     return redirect("show_purchase_order_invoice")
 
 
@@ -103,7 +91,7 @@ def show_cancel_order_invoice(request, customer=None):
     paginator = Paginator(base_query, PAGE_SIZE)
     page_obj = paginator.get_page(page_number)
 
-    data = {"my_user" : request.user, "page_obj" : page_obj, "show_cancel_invoice" : show_cancel_invoice, "show_finish_invoice" : show_finish_invoice}
+    data = {"page_obj" : page_obj, "show_cancel_invoice" : show_cancel_invoice, "show_finish_invoice" : show_finish_invoice}
 
     return render(request, "facturation/show_purchase_order_invoice.html", data)
 
@@ -125,19 +113,13 @@ def show_finish_order_invoice(request, customer=None):
     paginator = Paginator(base_query, PAGE_SIZE)
     page_obj = paginator.get_page(page_number)
 
-    data = {"my_user" : request.user, "page_obj" : page_obj, "show_cancel_invoice" : show_cancel_invoice, "show_finish_invoice" : show_finish_invoice}
+    data = {"page_obj" : page_obj, "show_cancel_invoice" : show_cancel_invoice, "show_finish_invoice" : show_finish_invoice}
 
     return render(request, "facturation/show_purchase_order_invoice.html", data)
 
 
 def show_all_order_invoice(request, customer=None):
     page_number = request.GET.get("page", 1)
-
-    try:
-        my_user = request.user
-    except:
-        my_user = "*** Error ***"
-        messages.error(request, "Une erreur est survenur lors du chargement de cette page.")
 
     base_query = PurchaseOrder.objects.filter(state_fk=ORDER_FINISH_FK).order_by("-order_id") | PurchaseOrder.objects.filter(state_fk=ORDER_CANCEL_FK).order_by("-order_id")
 
@@ -148,7 +130,7 @@ def show_all_order_invoice(request, customer=None):
     paginator = Paginator(base_query, PAGE_SIZE)
     page_obj = paginator.get_page(page_number)
 
-    data = {"my_user" : my_user, "page_obj" : page_obj, "customer" : customer, "show_all_invoice" : True}
+    data = {"page_obj" : page_obj, "customer" : customer, "show_all_invoice" : True}
     return render(request, "facturation/show_purchase_order_invoice.html", data)
 
 
@@ -173,7 +155,6 @@ def show_order_detail_invoice(request, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
 
     data = {
-            "my_user" : request.user,
             "purchase_order" : purchase_order,
             "method" : "view",
             "states" : State.objects.all(),

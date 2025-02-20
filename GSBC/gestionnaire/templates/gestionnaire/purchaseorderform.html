@@ -1,7 +1,7 @@
 {% extends "gestionnaire/base.html" %}
 {% load static %}
 
-{% block title %}Bon de command{% endblock %}
+{% block title %}{{ purchase_order.customer }}{% endblock %}
 
 {% block content %}
     <section id="header_bc">
@@ -201,7 +201,7 @@
             <div class="d-flex">
                 <div class="w-50 me-4">
                     <label for="specification">Spécifications</label>
-                    <textarea class="form-control" placeholder="" name="specification" id="specification" style="height: 100px" {% if method == "view" %}disabled{% endif %}>{% if purchase_order.specification != None %}{{ purchase_order.specification }}{% endif %}</textarea>
+                    <textarea class="form-control" placeholder="" name="specification" id="specification" style="min-height: 100px" {% if method == "view" %}disabled{% endif %}>{% if purchase_order.specification != None %}{{ purchase_order.specification }}{% endif %}</textarea>
                 </div>
                 
                 <div>

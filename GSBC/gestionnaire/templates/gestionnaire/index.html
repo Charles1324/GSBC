@@ -52,7 +52,7 @@
         
         <!-- All purchase order HERE -->
         <div>
-            <table class="table table-striped">
+            <table class="table table-striped table-hover">
                 <thead>
                     <tr class="text-center">
                         <th scope="col">ID</th>
@@ -68,7 +68,7 @@
                 </thead>
                 <tbody>
                     {% for purchase_order in page_obj %}
-                        <tr class="text-center">
+                        <tr class="text-center {% if not purchase_order.is_open %}table-success{% endif %}">
                             <td id="purchase_id" scope="row">{{ purchase_order.order_id }}</td>
                             <td scope="row">{{ purchase_order.customer }}</td>
                             <td scope="row">{{ purchase_order.responsible }}</td>
@@ -115,13 +115,19 @@
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+        
         function removePurchaseOrder() {
             console.log("remove");
             Swal.fire({
                 title: "Entrer la raison de l'annulation.",
                 input: "text",
                 inputAttributes: {
-                    maxlength: 250,  // Limite le nombre de caractères à 100
+                    maxlength: 250,
                 },
                 showCancelButton: true,
                 cancelButtonText: "Annuler",

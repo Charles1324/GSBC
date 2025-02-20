@@ -27,6 +27,10 @@ class Migration(migrations.Migration):
             options={'managed': False},
         ),
         migrations.AlterModelOptions(
+            name='notifications',
+            options={'managed': False},
+        ),
+        migrations.AlterModelOptions(
             name='orderdescription',
             options={'managed': False},
         ),

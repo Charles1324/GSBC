@@ -1,11 +1,21 @@
 from ..models import OrderDescription, PurchaseOrder, Kind, FinalVerifications
 from .delete import delete_image, delete_description
-from .others import verifie_prices, convert_to_datetime, upload_picture
+from .others import verifie_prices, convert_to_datetime, upload_picture, send_notification
 from .create import create_descriptions, create_final_verification
 
 
 def update_purchase_order(data, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
+
+    if data["my_user"] != purchase_order.made_by_fk:
+        if purchase_order.made_by_fk != None and purchase_order.made_by_fk == data["purchase_order"]["made_by"]:
+            user = purchase_order.made_by_fk.id
+            send_notification(data["my_user"], user, purchase_id, "modif")
+    
+    if data["purchase_order"]["made_by"] != None and data["purchase_order"]["made_by"] != purchase_order.made_by_fk:
+        if data["my_user"] != data["purchase_order"]["made_by"]:
+            user = data["purchase_order"]["made_by"].id
+            send_notification(data["my_user"], user, purchase_id, "assign")
 
     purchase_order.state_fk = data["purchase_order"]["state_fk"]
     purchase_order.impression = convert_to_datetime(data["impression"])
@@ -30,6 +40,8 @@ def update_purchase_order(data, purchase_id):
     purchase_order.advised_date = convert_to_datetime(data["purchase_order"]["advised_date"])
 
     purchase_order.save()
+
+    purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
 
     update_final_verifications(data["all_checked_verifications"], purchase_order)
 

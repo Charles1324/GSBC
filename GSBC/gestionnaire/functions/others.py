@@ -1,3 +1,4 @@
+from gestionnaire.models import Notifications, PurchaseOrder
 from datetime import datetime
 from django.conf import settings
 import uuid
@@ -56,3 +57,22 @@ def upload_picture(picture):
             print("Une erreur est survenur lors de l'enregistrement de l'image.")
     else:
         return None
+    
+
+def send_notification(my_user, user, purchase_id, message):
+
+    order = PurchaseOrder.objects.get(order_id=purchase_id)
+
+    match message:
+        case "modif":
+            message = f"Le bon de commande de {order.customer} a été modifié par {my_user.first_name} {my_user.last_name}."
+        case "assign":
+            message = f"Le bon de commande de {order.customer} vous as été assigné."
+
+    Notifications.objects.create(
+        user_fk = user,
+        order_fk = purchase_id,
+        message = message,
+        is_read = False,
+        created_at = datetime.now(),
+    )

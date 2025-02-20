@@ -19,19 +19,18 @@ superuser_required = user_passes_test(is_superuser, login_url='/', redirect_fiel
 # Create your views here.
 @superuser_required
 def show_setting(request):
-    my_user = request.user
-    return render(request, "setting/setting.html", {"my_user" : my_user})
+    return render(request, "setting/setting.html")
 
 
 @superuser_required
 def states_settings(request):
-    data = {"my_user" : request.user, "states" : State.objects.filter(is_active=1)}
+    data = {"states" : State.objects.filter(is_active=1)}
     return render(request, "setting/states_settings.html", data)
 
 
 @superuser_required
 def edit_state(request, state_id):
-    data = {"my_user" : request.user, "state" : State.objects.get(state_id=state_id), "method" : "edit"}
+    data = {"state" : State.objects.get(state_id=state_id), "method" : "edit"}
     return render(request, "setting/edit_state.html", data)
 
 
@@ -62,7 +61,7 @@ def create_state(request):
         State.objects.create(name = request.POST["name"], is_active = True)
         return redirect("states_settings")
 
-    return render(request, "setting/edit_state.html", {"my_user" : request.user, "method" : "create"})
+    return render(request, "setting/edit_state.html", {"method" : "create"})
 
 
 @superuser_required
@@ -80,13 +79,13 @@ def delete_state(request, state_id):
 
 @superuser_required
 def supports_settings(request):
-    data = {"my_user" : request.user, "supports" : Supports.objects.filter(is_active=1)}
+    data = {"supports" : Supports.objects.filter(is_active=1)}
     return render(request, "setting/supports_settings.html", data)
 
 
 @superuser_required
 def edit_support(request, support_id):
-    data = {"my_user" : request.user, "support" : Supports.objects.get(support_id=support_id), "method" : "edit"}
+    data = {"support" : Supports.objects.get(support_id=support_id), "method" : "edit"}
     return render(request, "setting/edit_support.html", data)
 
 
@@ -132,7 +131,7 @@ def create_support(request):
         )
         return redirect("supports_settings")
 
-    return render(request, "setting/edit_support.html", {"my_user" : request.user, "method" : "create"})
+    return render(request, "setting/edit_support.html", {"method" : "create"})
 
 
 @superuser_required
@@ -151,13 +150,13 @@ def delete_support(request, support_id):
 
 @superuser_required
 def laminated_settings(request):
-    data = {"my_user" : request.user, "laminated" : Laminated.objects.filter(is_active=1)}
+    data = {"laminated" : Laminated.objects.filter(is_active=1)}
     return render(request, "setting/laminated_settings.html", data)
 
 
 @superuser_required
 def edit_laminate(request, laminated_id):
-    data = {"my_user" : request.user, "laminate" : Laminated.objects.get(laminated_id=laminated_id), "method" : "edit"}
+    data = {"laminate" : Laminated.objects.get(laminated_id=laminated_id), "method" : "edit"}
     return render(request, "setting/edit_laminate.html", data)
 
 
@@ -191,7 +190,7 @@ def create_laminate(request):
         )
         return redirect("laminated_settings")
 
-    return render(request, "setting/edit_laminate.html", {"my_user" : request.user, "method" : "create"})
+    return render(request, "setting/edit_laminate.html", {"method" : "create"})
 
 
 @superuser_required
@@ -210,13 +209,13 @@ def delete_laminate(request, laminated_id):
 
 @superuser_required
 def materials_settings(request):
-    data = {"my_user" : request.user, "materials" : Material.objects.filter(is_active=1)}
+    data = {"materials" : Material.objects.filter(is_active=1)}
     return render(request, "setting/materials_settings.html", data)
 
 
 @superuser_required
 def edit_material(request, material_id):
-    data = {"my_user" : request.user, "material" : Material.objects.get(material_id=material_id), "method" : "edit"}
+    data = {"material" : Material.objects.get(material_id=material_id), "method" : "edit"}
     return render(request, "setting/edit_material.html", data)
 
 
@@ -250,7 +249,7 @@ def create_material(request):
         )
         return redirect("materials_settings")
 
-    return render(request, "setting/edit_material.html", {"my_user" : request.user, "method" : "create"})
+    return render(request, "setting/edit_material.html", {"method" : "create"})
 
 
 @superuser_required
@@ -269,13 +268,13 @@ def delete_material(request, material_id):
 
 @superuser_required
 def preparations_settings(request):
-    data = {"my_user" : request.user, "preparations" : Preparation.objects.filter(is_active=1)}
+    data = {"preparations" : Preparation.objects.filter(is_active=1)}
     return render(request, "setting/preparations_settings.html", data)
 
 
 @superuser_required
 def edit_preparation(request, preparation_id):
-    data = {"my_user" : request.user, "preparation" : Preparation.objects.get(prepare_id=preparation_id), "method" : "edit"}
+    data = {"preparation" : Preparation.objects.get(prepare_id=preparation_id), "method" : "edit"}
     return render(request, "setting/edit_preparation.html", data)
 
 
@@ -309,7 +308,7 @@ def create_preparation(request):
         )
         return redirect("preparations_settings")
 
-    return render(request, "setting/edit_preparation.html", {"my_user" : request.user, "method" : "create"})
+    return render(request, "setting/edit_preparation.html", {"method" : "create"})
 
 
 @superuser_required
@@ -327,13 +326,13 @@ def delete_preparation(request, preparation_id):
 
 @superuser_required
 def users_settings(request):
-    data = {"my_user" : request.user, "users" : AuthUser.objects.filter(is_active=True)}
+    data = {"users" : AuthUser.objects.filter(is_active=True)}
     return render(request, "setting/users_settings.html", data)
 
 
 @superuser_required
 def edit_user(request, user_id):
-    data = {"my_user" : request.user, "n_user" : AuthUser.objects.get(id=user_id), "method" : "edit"}
+    data = {"n_user" : AuthUser.objects.get(id=user_id), "method" : "edit"}
     return render(request, "setting/edit_user.html", data)
 
 
@@ -417,7 +416,7 @@ def create_user(request):
         )
         return redirect("users_settings")
 
-    return render(request, "setting/edit_user.html", {"my_user" : request.user, "method" : "create"})
+    return render(request, "setting/edit_user.html", {"method" : "create"})
 
 
 @superuser_required

@@ -187,6 +187,19 @@ class Material(models.Model):
         db_table = 'material'
 
 
+class Notifications(models.Model):
+    notif_id = models.AutoField(primary_key=True)
+    user_fk = models.IntegerField()
+    order_fk = models.IntegerField()
+    message = models.CharField(max_length=255)
+    is_read = models.IntegerField()
+    created_at = models.DateField()
+
+    class Meta:
+        managed = False
+        db_table = 'notifications'
+
+
 class OrderDescription(models.Model):
     description_id = models.AutoField(primary_key=True)
     order_fk = models.IntegerField()
@@ -246,6 +259,8 @@ class PurchaseOrder(models.Model):
     image_two = models.FileField(upload_to='images/', blank=True, null=True)
     image_three = models.FileField(upload_to='images/', blank=True, null=True)
     is_invoice = models.IntegerField()
+    is_open = models.IntegerField()
+
 
     class Meta:
         managed = False

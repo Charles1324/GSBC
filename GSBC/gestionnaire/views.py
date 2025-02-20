@@ -53,7 +53,7 @@ def show_all_personnal_purchase_order(request, customer=None):
     paginator = Paginator(base_query, PAGE_SIZE)
     page_obj = paginator.get_page(page_number)
 
-    data = {"my_user" : my_user, "page_obj" : page_obj, "customer" : customer}
+    data = {"page_obj" : page_obj, "customer" : customer}
     return render(request, "gestionnaire/index.html", data)
 
 
@@ -70,7 +70,7 @@ def show_all_purchase_order(request, customer=None):
     paginator = Paginator(base_query, PAGE_SIZE)
     page_obj = paginator.get_page(page_number)
 
-    data = {"my_user" : request.user, "page_obj" : page_obj, "customer" : customer, "show_all_order" : True}
+    data = {"page_obj" : page_obj, "customer" : customer, "show_all_order" : True}
     return render(request, "gestionnaire/index.html", data)
 
 
@@ -91,7 +91,7 @@ def search_customer(request):
         elif customer != "" and state == "":
             return redirect("search_purchase_order", customer)
 
-    messages.error(request, "Une erreur est survenue!", {"my_user" : request.user})
+    messages.error(request, "Une erreur est survenue!")
     return redirect("home_all_purchase_order")
 
 
@@ -112,7 +112,7 @@ def show_all_cancel_purchase_order(request, customer=None):
     paginator = Paginator(base_query, PAGE_SIZE)
     page_obj = paginator.get_page(page_number)
 
-    data = {"my_user" : request.user, "page_obj" : page_obj, "show_cancel_order" : show_cancel_order, "show_finish_order" : show_finish_order}
+    data = {"page_obj" : page_obj, "show_cancel_order" : show_cancel_order, "show_finish_order" : show_finish_order}
 
     return render(request, "gestionnaire/index.html", data)
 
@@ -134,7 +134,7 @@ def show_all_finish_purchase_order(request, customer=None):
     paginator = Paginator(base_query, PAGE_SIZE)
     page_obj = paginator.get_page(page_number)
 
-    data = {"my_user" : request.user, "page_obj" : page_obj, "show_cancel_order" : show_cancel_order, "show_finish_order" : show_finish_order}
+    data = {"page_obj" : page_obj, "show_cancel_order" : show_cancel_order, "show_finish_order" : show_finish_order}
 
     return render(request, "gestionnaire/index.html", data)
 
@@ -142,11 +142,19 @@ def show_all_finish_purchase_order(request, customer=None):
 # This view is use for watch a detail about a purchase order.
 # Take 1 argument (1- purchase order id).
 @login_required
-def view_purchase_order(request, purchase_id):
+def view_purchase_order(request, purchase_id, notif_id=None):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
 
+    if notif_id:
+        notif = Notifications.objects.get(notif_id=notif_id)
+        notif.is_read = True
+        notif.save()
+
+    if not purchase_order.is_open:
+        purchase_order.is_open = True
+        purchase_order.save()
+
     data = {
-            "my_user" : request.user,
             "purchase_order" : purchase_order,
             "method" : "view",
             "states" : State.objects.all(),
@@ -193,10 +201,13 @@ def query_edit(purchase_order):
 def edit_purchase_order(request, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
 
+    if not purchase_order.is_open:
+        purchase_order.is_open = True
+        purchase_order.save()
+
     query = query_edit(purchase_order)
 
     data = {
-            "my_user" : request.user,
             "purchase_order" : purchase_order,
             "method" : "edit",
             "states" : State.objects.filter(is_active=True),
@@ -248,7 +259,6 @@ def delete_image_number(request, purchase_id, no_image):
 @login_required
 def new_purchase_order(request):
     data = {
-        "my_user" : request.user,
         "method" : "create",
         "states" : State.objects.filter(is_active=True),
         "reception" : str(datetime.today().date()),
@@ -400,7 +410,6 @@ def verifie_purchase_order_info(request):
         }
 
         data = {
-            "my_user" : request.user,
             "purchase_order" : purchase_order,
             "purchase_order_id" : purchase_order_id,
             "reception" : reception_date,
@@ -523,7 +532,6 @@ def print_purchase_order(request, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
 
     data = {
-            "my_user" : request.user,
             "purchase_order" : purchase_order,
             "method" : "view",
             "states" : State.objects.all(),
@@ -550,7 +558,6 @@ def print_purchase_order_visuals(request, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
 
     data = {
-        "my_user" : request.user,
         "purchase_order" : purchase_order,
     }
 
@@ -588,10 +595,20 @@ def custom_login(request):
         else:
             error_message = "Nom d'utilisateur ou mot de passe invalide"
 
-    return render(request, 'registration/login.html', {"my_user" : request.user, 'error_message': error_message})
+    return render(request, 'registration/login.html', {'error_message': error_message})
 
 
 # This view is use for logout.
 def custom_logout(request):
     logout(request)
     return redirect('login_page')
+
+
+def get_all_notifications(user):
+    notifications = Notifications.objects.filter(user_fk=user.id).order_by("-notif_id")
+    notif_not_read_count = 0
+    for notif in notifications:
+        if notif.is_read == 0:
+            notif_not_read_count += 1
+
+    return notifications, notif_not_read_count
