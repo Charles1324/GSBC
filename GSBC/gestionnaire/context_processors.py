@@ -19,4 +19,4 @@ def get_my_user(request):
     try:
         return {"my_user" : request.user}
     except:
-        return {"my_user" : "** ERROR **"}
+        return {"my_user" : "** ERROR"}

@@ -53,8 +53,8 @@ def upload_picture(picture):
                     destination.write(chunk)
             
             return new_filename
-        except:
-            print("Une erreur est survenur lors de l'enregistrement de l'image.")
+        except Exception as e:
+            print(f"Une erreur est survenur lors de l'enregistrement de l'image. :: {e}")
     else:
         return None
     

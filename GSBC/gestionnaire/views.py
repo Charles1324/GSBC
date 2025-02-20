@@ -410,6 +410,7 @@ def verifie_purchase_order_info(request):
         }
 
         data = {
+            "my_user" : request.user,
             "purchase_order" : purchase_order,
             "purchase_order_id" : purchase_order_id,
             "reception" : reception_date,

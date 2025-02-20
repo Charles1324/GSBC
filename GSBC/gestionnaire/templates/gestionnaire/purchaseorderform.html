@@ -256,7 +256,6 @@
             <div class="d-flex align-items-center justify-content-center mt-4">
                 <div class="me-3 d-flex align-items-center">
                     {% if purchase_order.image_one %}
-                    <!-- <a href="{% static 'media/' %}{{ purchase_order.image_one }}" class="me-2" target="_blank"><img style="width: 75px;" src="{% static 'media/' %}{{ purchase_order.image_one }}" alt=""></a> -->
                     <img style="width: 75px;" src="{% static 'media/' %}{{ purchase_order.image_one }}" alt="" onclick="showVisual('{% static 'media/' %}{{ purchase_order.image_one }}')">
                     {% endif %}
                     {% if method != "view" %}

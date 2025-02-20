@@ -3,11 +3,13 @@ from .delete import delete_image, delete_description
 from .others import verifie_prices, convert_to_datetime, upload_picture, send_notification
 from .create import create_descriptions, create_final_verification
 
+from django.conf import settings
+
 
 def update_purchase_order(data, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
 
-    if data["my_user"] != purchase_order.made_by_fk:
+    if data["my_user"].id != purchase_order.made_by_fk.id:
         if purchase_order.made_by_fk != None and purchase_order.made_by_fk == data["purchase_order"]["made_by"]:
             user = purchase_order.made_by_fk.id
             send_notification(data["my_user"], user, purchase_id, "modif")
@@ -143,7 +145,7 @@ def compress_image(image_name):
     if image_name != None:
         DEFAULT_MAX_IMAGE_PIXELS = 89478485
         Image.MAX_IMAGE_PIXELS = 1000000000
-        image_path = os.path.join("static/media", image_name)
+        image_path = os.path.join(settings.MEDIA_ROOT, image_name)
         
         try:
             im = Image.open(image_path)
