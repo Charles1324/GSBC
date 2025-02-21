@@ -38,8 +38,9 @@ urlpatterns = [
     path('accounts/login/', views.custom_login, name='login_page'),
     path('logout/', views.custom_logout, name='logout'),
 
-    # TEST AJAX
+    # AJAX
     path('cancelorderajax/', views.cancel_purchase_order_ajax, name='cancel_purchase_order_ajax'),
+    path('deletenotification/', views.delete_notification_ajax, name='delete_notification_ajax'),
 ]
 
 if settings.DEBUG:

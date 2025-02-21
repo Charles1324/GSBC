@@ -44,9 +44,9 @@
                     <button class="btn btn-dark dropdown-toggle no-arrow" type="button" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                         🔔 {% if notif_not_read_count > 0 %}<span class="badge bg-danger" id="notifCount">{{ notif_not_read_count }}</span>{% endif %}
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notifDropdown">
+                    <ul id="dropdown_notif" class="dropdown-menu dropdown-menu-end" aria-labelledby="notifDropdown">
                         {% for notif in notifications %}
-                            <li><a class="dropdown-item {% if notif.is_read == 0 %}bg-info{% endif %}" href="/viewpurchaseorder/{{ notif.order_fk }}/{{ notif.notif_id}}">{{ notif.message }}</a></li>
+                            <li class="d-flex align-items-center {% if notif.is_read == 0 %}bg-info{% endif %}"><p id="notif_id" hidden>{{ notif.notif_id }}</p><a class="dropdown-item d-flex align-items-center {% if notif.is_read == 0 %}bg-info{% endif %}" style="height: 50px;" href="/viewpurchaseorder/{{ notif.order_fk }}/{{ notif.notif_id}}">{{ notif.message }}</a> <i id="delete_notif" class="bg-danger text-light bi bi-x"></i></li>
                         {% endfor %}
                         <!-- <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item text-center text-primary" href="#">Voir toutes les notifications</a></li> -->
@@ -67,7 +67,71 @@
     <!-- Bootstrap CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
     <script src="{% static 'js/scripts.js' %}"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
+
+    <script>
+        function removeNotification() {
+            const csrf_token = document.querySelector('[name="csrfmiddlewaretoken"]').value;
+            const item = this.parentElement;
+            const notif_id = item.querySelector("#notif_id").textContent;
+    
+            const data = {
+                "notif_id" : notif_id,
+            };
+    
+            $.ajax({
+                type: 'POST',
+                url: '/deletenotification/',
+                headers: {
+                    'X-CSRFToken': csrf_token
+                },
+                data: data,
+                success: function(response) {    
+                    $('#dropdown_notif').empty();
+    
+                    let notif_count = document.querySelector("#notifCount");
+                    let count = 0;
+    
+                    response.notifications.forEach(function(notif) {
+                        if (notif.is_read == "bg-info") {
+                            count++;
+                        }
+
+                        $('#dropdown_notif').append(
+                            `<li class="d-flex align-items-center ${notif.is_read}">
+                                <p id="notif_id" hidden>${ notif.notif_id }</p>
+                                <a class="dropdown-item d-flex align-items-center ${notif.is_read}" style="height: 50px;" href="/viewpurchaseorder/${notif.order_fk}/${notif.notif_id}">${notif.message}</a>
+                                <i class="bg-danger text-light bi bi-x" id="delete_notif"></i>
+                            </li>`
+                        );
+                    });
+    
+                    notif_count.textContent = count;
+    
+                    deleteNotification();
+                },
+                error: function(error) {
+                    console.log(error);
+                },
+                cache: false,
+            });
+        }
+    
+        function deleteNotification() {
+            const delete_buttons = document.querySelectorAll("#delete_notif");
+    
+            if (delete_buttons) {
+                delete_buttons.forEach((button) => {
+                    button.removeEventListener("click", removeNotification);
+                    button.addEventListener("click", removeNotification);
+                });
+            }
+        }
+    
+        deleteNotification();
+    </script>
+    
 </body>
 
 </html>

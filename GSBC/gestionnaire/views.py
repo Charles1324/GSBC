@@ -605,11 +605,26 @@ def custom_logout(request):
     return redirect('login_page')
 
 
-def get_all_notifications(user):
-    notifications = Notifications.objects.filter(user_fk=user.id).order_by("-notif_id")
-    notif_not_read_count = 0
-    for notif in notifications:
-        if notif.is_read == 0:
-            notif_not_read_count += 1
+def delete_notification_ajax(request):
+    if request.method == "POST":
+        notif_id = request.POST.get("notif_id")
+        notif = Notifications.objects.get(notif_id=notif_id)
+        notif.delete()
 
-    return notifications, notif_not_read_count
+        notifications = Notifications.objects.filter(user_fk=request.user.id).order_by("-notif_id")
+        all_notifications = []
+        for notif in notifications:
+            all_notifications.append({
+                "notif_id" : notif.notif_id,
+                "order_fk" : notif.order_fk,
+                "message" : notif.message,
+                "is_read" : "bg-info" if notif.is_read == False else "",
+            })
+
+        return JsonResponse({
+            "notifications" : all_notifications
+        })
+    
+    return JsonResponse({
+        "orders" : "ttes"   
+    })
