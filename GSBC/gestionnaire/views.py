@@ -142,13 +142,18 @@ def show_all_finish_purchase_order(request, customer=None):
 # This view is use for watch a detail about a purchase order.
 # Take 1 argument (1- purchase order id).
 @login_required
-def view_purchase_order(request, purchase_id, notif_id=None):
+def view_purchase_order(request, purchase_id):
     purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
 
-    if notif_id:
-        notif = Notifications.objects.get(notif_id=notif_id)
-        notif.is_read = True
-        notif.save()
+    try:
+        notifs = Notifications.objects.filter(order_fk=purchase_id)
+    except:
+        notifs = None
+
+    if notifs:
+        for notif in notifs:
+            notif.is_read = True
+            notif.save()
 
     if not purchase_order.is_open:
         purchase_order.is_open = True

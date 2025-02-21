@@ -32,7 +32,7 @@
             <nav class="d-flex align-items-center">
                 <a class="link-light link-offset-2 link-underline link-underline-opacity-0 mx-2" href="/">Accueil</a>
                 <!-- <a class="link-light link-offset-2 link-underline link-underline-opacity-0 mx-2" href="/soumission/">Soumission</a> -->
-
+                
                 {% if my_user.is_superuser or my_user.username == "facturation.design" %}
                 <a class="link-light link-offset-2 link-underline link-underline-opacity-0 mx-2" href="/facturation/">Facturation</a>
                 {% endif %}
@@ -46,7 +46,7 @@
                     </button>
                     <ul id="dropdown_notif" class="dropdown-menu dropdown-menu-end" aria-labelledby="notifDropdown">
                         {% for notif in notifications %}
-                            <li class="d-flex align-items-center {% if notif.is_read == 0 %}bg-info{% endif %}"><p id="notif_id" hidden>{{ notif.notif_id }}</p><a class="dropdown-item d-flex align-items-center {% if notif.is_read == 0 %}bg-info{% endif %}" style="height: 50px;" href="/viewpurchaseorder/{{ notif.order_fk }}/{{ notif.notif_id}}">{{ notif.message }}</a> <i id="delete_notif" class="bg-danger text-light bi bi-x"></i></li>
+                            <li class="d-flex align-items-center {% if notif.is_read == 0 %}bg-info{% endif %}"><p id="notif_id" hidden>{{ notif.notif_id }}</p><a class="dropdown-item d-flex align-items-center {% if notif.is_read == 0 %}bg-info{% endif %}" style="height: 50px;" href="/viewpurchaseorder/{{ notif.order_fk }}">{{ notif.message }}</a> <i id="delete_notif" class="bg-danger text-light bi bi-x"></i></li>
                         {% endfor %}
                         <!-- <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item text-center text-primary" href="#">Voir toutes les notifications</a></li> -->
@@ -101,7 +101,7 @@
                         $('#dropdown_notif').append(
                             `<li class="d-flex align-items-center ${notif.is_read}">
                                 <p id="notif_id" hidden>${ notif.notif_id }</p>
-                                <a class="dropdown-item d-flex align-items-center ${notif.is_read}" style="height: 50px;" href="/viewpurchaseorder/${notif.order_fk}/${notif.notif_id}">${notif.message}</a>
+                                <a class="dropdown-item d-flex align-items-center ${notif.is_read}" style="height: 50px;" href="/viewpurchaseorder/${notif.order_fk}">${notif.message}</a>
                                 <i class="bg-danger text-light bi bi-x" id="delete_notif"></i>
                             </li>`
                         );

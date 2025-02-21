@@ -22,7 +22,6 @@ urlpatterns = [
 
     # PURCHASE ORDER
     path("viewpurchaseorder/<str:purchase_id>", views.view_purchase_order, name='view_purchase_order'),
-    path("viewpurchaseorder/<str:purchase_id>/<str:notif_id>", views.view_purchase_order, name='view_purchase_order_notif'),
     path("editpurchaseorder/<str:purchase_id>", views.edit_purchase_order, name='edit_purchase_order'),
     # path("cancelpurchaseorder/<str:purchase_id>", views.cancel_purchase_order, name='cancel_purchase_order'),
     path("verifieinfo/", views.verifie_purchase_order_info, name='verifie_purchase_order_info'),
