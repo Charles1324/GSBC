@@ -42,12 +42,23 @@
 
                 <div class="dropdown">
                     <button class="btn btn-dark dropdown-toggle no-arrow" type="button" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        🔔 {% if notif_not_read_count > 0 %}<span class="badge bg-danger" id="notifCount">{{ notif_not_read_count }}</span>{% endif %}
+                        🔔 <span class="badge bg-danger" id="notifCount" {% if notif_not_read_count == 0 %}hidden{% endif %}>{{ notif_not_read_count }}</span>
                     </button>
                     <ul id="dropdown_notif" class="dropdown-menu dropdown-menu-end" aria-labelledby="notifDropdown">
-                        {% for notif in notifications %}
-                            <li class="d-flex align-items-center {% if notif.is_read == 0 %}bg-info{% endif %}"><p id="notif_id" hidden>{{ notif.notif_id }}</p><a class="dropdown-item d-flex align-items-center {% if notif.is_read == 0 %}bg-info{% endif %}" style="height: 50px;" href="/viewpurchaseorder/{{ notif.order_fk }}">{{ notif.message }}</a> <i id="delete_notif" class="bg-danger text-light bi bi-x"></i></li>
-                        {% endfor %}
+                        {% if not notifications %}
+                            <li class="text-center text-primary">Aucune notification</li>
+                        {% else %}
+                            {% for notif in notifications %}
+                                <li class="d-flex align-items-center {% if notif.is_read == 0 %}bg-info{% endif %}">
+                                    <p id="notif_id" hidden>{{ notif.notif_id }}</p>
+                                    <a class="dropdown-item d-flex justify-content-center flex-column {% if notif.is_read == 0 %}bg-info{% endif %}" style="height: 50px;"  href="/viewpurchaseorder/{{ notif.order_fk }}">
+                                        <p class="mb-0">{{ notif.message }}</p>
+                                        <p class="mb-0" style="font-size: small;">2025-02-28</p>
+                                    </a>
+                                    <i id="delete_notif" class="btn btn-danger px-1 text-light bi bi-x"></i>
+                                </li>
+                            {% endfor %}
+                        {% endif %}
                         <!-- <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item text-center text-primary" href="#">Voir toutes les notifications</a></li> -->
                     </ul>
@@ -92,22 +103,33 @@
     
                     let notif_count = document.querySelector("#notifCount");
                     let count = 0;
-    
-                    response.notifications.forEach(function(notif) {
-                        if (notif.is_read == "bg-info") {
-                            count++;
-                        }
 
+                    if (response.notifications.length == 0) {
                         $('#dropdown_notif').append(
-                            `<li class="d-flex align-items-center ${notif.is_read}">
-                                <p id="notif_id" hidden>${ notif.notif_id }</p>
-                                <a class="dropdown-item d-flex align-items-center ${notif.is_read}" style="height: 50px;" href="/viewpurchaseorder/${notif.order_fk}">${notif.message}</a>
-                                <i class="bg-danger text-light bi bi-x" id="delete_notif"></i>
-                            </li>`
+                            `<li class="text-center text-primary">Aucune notification</li>`
                         );
-                    });
+                    }else{
+                        response.notifications.forEach(function(notif) {
+                            if (notif.is_read == "bg-info") {
+                                count++;
+                            }
+
+                            $('#dropdown_notif').append(
+                                `<li class="d-flex align-items-center ${notif.is_read}">
+                                    <p id="notif_id" hidden>${ notif.notif_id }</p>
+                                    <a class="dropdown-item d-flex align-items-center ${notif.is_read}" style="height: 50px;" href="/viewpurchaseorder/${notif.order_fk}">${notif.message}</a>
+                                    <i class="bg-danger text-light bi bi-x" id="delete_notif"></i>
+                                </li>`
+                            );
+                        });
+                    }
     
-                    notif_count.textContent = count;
+
+                    if (count > 0){
+                        notif_count.textContent = count;
+                    }else{
+                        notif_count.textContent = "";
+                    }
     
                     deleteNotification();
                 },

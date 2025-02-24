@@ -226,6 +226,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('notif_id', models.AutoField(primary_key=True, serialize=False)),
                 ('user_fk', models.IntegerField()),
+                ('order_fk', models.IntegerField()),
                 ('message', models.CharField(max_length=255)),
                 ('is_read', models.IntegerField()),
                 ('created_at', models.DateField(blank=True, null=True)),

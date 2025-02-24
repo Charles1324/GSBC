@@ -26,6 +26,8 @@ class TestGestionnaireViews(TestCase):
         cls.order_description = OrderDescriptionFactory(order_fk=cls.purchase_order.order_id)
         cls.final_verifications = FinalVerificationsFactory(order_fk=cls.purchase_order.order_id)
 
+        cls.notifications = NotificationFactory.create_batch(3, order_fk=cls.purchase_order.order_id, user_fk=cls.superuser.id, message="POTATO IS AWSOME")
+
         cls.supports = SupportFactory.create_batch(3)
         cls.laminateds = LaminatedFactory.create_batch(3)
         cls.materials = MaterialFactory.create_batch(3)
@@ -276,3 +278,50 @@ class TestGestionnaireViews(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'application/json')
         self.assertEqual(total_po_get, 9)
+
+
+    def test_view_delete_notification_ajax(self):
+        url = reverse("delete_notification_ajax")
+
+        data = {
+            "notif_id" : self.notifications[0].notif_id,
+        }
+
+        # Test with no user connected
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/accounts/login/?next=/deletenotification/")
+
+        # Test with user connected
+        self.client.login(username=self.superuser.username, password="1234")
+
+        # Test get all PO
+        response = self.client.post(url, data)
+        response_data = response.json()
+        total_notif_get = len(response_data["notifications"])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/json')
+        self.assertEqual(total_notif_get, 2)
+
+    
+    def test_create_notification(self):
+        from gestionnaire.functions.others import send_notification
+
+        my_user = self.users[0]
+        user_fk = self.users[1].id
+        purchase_id = self.purchase_order.order_id
+        message = "modif"
+
+        send_notification(my_user, user_fk, purchase_id, message)
+
+        notification_test = Notifications.objects.filter(user_fk=user_fk)
+        self.assertEqual(len(notification_test), 1)
+
+
+    def test_save_picture(self):
+        from gestionnaire.functions.others import upload_picture
+
+        picture = self.purchase_order.image
+        new_filename = upload_picture(picture)
+
+        self.assertIsNotNone(new_filename)

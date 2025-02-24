@@ -30,10 +30,22 @@ except:
     
 PAGE_SIZE = 13
 
+def create_notif_TEST(request):
+
+    for i in range(1):
+        Notifications.objects.create(
+            user_fk = request.user.id,
+            order_fk = 30,
+            message = "Test",
+            is_read = False,
+            created_at = datetime.now(),
+        )
+
 
 # This view is for show all assign purchase order
 @login_required
 def show_all_personnal_purchase_order(request, customer=None):
+    # create_notif_TEST(request)
     page_number = request.GET.get("page", 1)
 
     try:
@@ -610,6 +622,7 @@ def custom_logout(request):
     return redirect('login_page')
 
 
+@login_required
 def delete_notification_ajax(request):
     if request.method == "POST":
         notif_id = request.POST.get("notif_id")
@@ -631,5 +644,5 @@ def delete_notification_ajax(request):
         })
     
     return JsonResponse({
-        "orders" : "ttes"   
+        "notifications" : {"message" : "ERREUR : Impossible de charger les notifications."}   
     })

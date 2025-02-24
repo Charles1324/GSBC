@@ -172,7 +172,7 @@
                             </div>
                             
                             <label for="description" class="form-label mb-1">Description*</label>
-                            <textarea name="description[]" class="form-control" rows="4" cols="50" required {% if method == "view" %}disabled{% endif %}>{{ descrip.description }}</textarea>
+                            <textarea id="description_area" name="description[]" class="form-control" rows="4" cols="50" required {% if method == "view" %}disabled{% endif %}>{{ descrip.description }}</textarea>
 
                             <button type="button" class="btn btn-danger mt-3 delete" {% if method == "view" %}hidden{% endif %}>Supprimer</button>
                         </div>
@@ -508,12 +508,13 @@
                                         '</div>' +
                                         '</div>' +
                                         '<label for="description" class="form-label mb-1">Description*</label>' +
-                                        '<textarea name="description[]" class="form-control" rows="4" cols="50" required></textarea>' +
+                                        '<textarea id="description_area" name="description[]" class="form-control" rows="4" cols="50" required></textarea>' +
                                         '<button type="button" class="btn btn-danger mt-2 delete">Supprimer</button>';
             
             container.appendChild(newTextareaItem);
             
             attachDeleteHandlers();
+            adapteTextArea()
         });
 
         function deleteDescription() {
@@ -608,5 +609,17 @@
             });
         }
 
+        function adapteTextArea(){
+            document.querySelectorAll("#description_area").forEach((textarea) => {
+                textarea.style.height = "auto";
+                textarea.style.height = textarea.scrollHeight + "px";
+
+                textarea.addEventListener("input", function () {
+                    this.style.height = "auto";
+                    this.style.height = this.scrollHeight + "px";
+                });
+            });
+        }
+        adapteTextArea()
     </script>
 {% endblock %}
