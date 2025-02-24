@@ -43,7 +43,7 @@ class KindFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = Kind
     
-    name = "appointment"
+    name = factory.Faker("first_name")
 
 
 class OrderDescriptionFactory(factory.django.DjangoModelFactory):

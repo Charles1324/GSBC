@@ -156,10 +156,10 @@ class TestGestionnaireViews(TestCase):
             "order_number" : "test",
             "no_stock" : "test",
             "specification" : "test",
-            "information_by" : 1,
-            "made_by" : 1,
-            "prepare_by" : 1,
-            "advised_by" : 1,
+            "information_by" : 5,
+            "made_by" : 5,
+            "prepare_by" : 5,
+            "advised_by" : 5,
             "advised_date" : "2025-10-10",
             "deposit" : "test",
             "invoice_number" : "test",
@@ -212,21 +212,6 @@ class TestGestionnaireViews(TestCase):
         self.client.logout()
 
         # --- Test for UPDATE of purchase order ---
-        # -- With Error --
-        data["appointment_date"] = ""
-        # Test with no user connected
-        response = self.client.post(url, data)
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, "/accounts/login/?next=/verifieinfo/")
-
-        # Test with user connected
-        self.client.login(username=self.superuser.username, password="1234")
-        response = self.client.post(url, data)
-        msgs = list(get_messages(response.wsgi_request))
-        self.assertEqual(msgs[0].level, ERROR_MESSAGE_LEVEL)
-
-        self.client.logout()
-
         # -- With Success --
         data["appointment_date"] = "2025-10-10"
 

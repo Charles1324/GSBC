@@ -30,22 +30,10 @@ except:
     
 PAGE_SIZE = 13
 
-def create_notif_TEST(request):
-
-    for i in range(1):
-        Notifications.objects.create(
-            user_fk = request.user.id,
-            order_fk = 30,
-            message = "Test",
-            is_read = False,
-            created_at = datetime.now(),
-        )
-
 
 # This view is for show all assign purchase order
 @login_required
 def show_all_personnal_purchase_order(request, customer=None):
-    # create_notif_TEST(request)
     page_number = request.GET.get("page", 1)
 
     try:
@@ -111,7 +99,7 @@ def search_customer(request):
 # Take 1 argument (1- customer for search. this is not necessary)
 @login_required
 def show_all_cancel_purchase_order(request, customer=None):
-    page_number = request.POST.get("page", 1)
+    page_number = request.GET.get("page", 1)
 
     show_cancel_order = True
     show_finish_order = False
@@ -133,7 +121,10 @@ def show_all_cancel_purchase_order(request, customer=None):
 # Take 1 argument (1- customer for search. this is not necessary)
 @login_required
 def show_all_finish_purchase_order(request, customer=None):
-    page_number = request.POST.get("page", 1)
+    print("---------------------------------")
+    print("Page GET parameter:", request.GET.get("page", 1))
+    print("---------------------------------")
+    page_number = request.GET.get("page", 1)
 
     show_cancel_order = False
     show_finish_order = True
@@ -144,8 +135,15 @@ def show_all_finish_purchase_order(request, customer=None):
         base_query = base_query.filter(customer__icontains=customer)
 
     paginator = Paginator(base_query, PAGE_SIZE)
-    page_obj = paginator.get_page(page_number)
+    page_obj = paginator.get_page(int(page_number))
 
+    print("---------------------------------")
+    print("Total objects:", base_query.count())
+    print("Requested page:", page_number)
+    print("Page obj number:", page_obj.number)
+    print("Objects on page:", list(page_obj.object_list))
+    print("---------------------------------")
+    
     data = {"page_obj" : page_obj, "show_cancel_order" : show_cancel_order, "show_finish_order" : show_finish_order}
 
     return render(request, "gestionnaire/index.html", data)
@@ -446,13 +444,7 @@ def verifie_purchase_order_info(request):
             "descriptions" : all_descriptions
         }
 
-        if kind == "appointment" and appointment_date == "":
-            messages.error(request, "Veuillez entrer une date pour le rendez-vous.")
-            return render(request, "gestionnaire/purchaseorderform.html", data)
-        elif kind == "delivery" and delivery_date == "":
-            messages.error(request, "Veuillez entrer une date de livraison.")
-            return render(request, "gestionnaire/purchaseorderform.html", data)
-        elif all_descriptions == []:
+        if all_descriptions == []:
             messages.error(request, "Vous devez ajouter au moin une description à la commande.")
             return render(request, "gestionnaire/purchaseorderform.html", data)
 

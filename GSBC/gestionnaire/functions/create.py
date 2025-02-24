@@ -5,7 +5,7 @@ from .others import verifie_prices, convert_to_datetime
 # This fonction create a purchase order after the verification.
 # Take 1 argument (1- all data).
 def create_purchase_order(data):
-    kind = Kind.objects.get(name=data["purchase_order"]["kind"])
+    kind = Kind.objects.filter(name=data["purchase_order"]["kind"]).first()
     purchase_order = data["purchase_order"]
     all_checked_verification = data["all_checked_verifications"]
 
