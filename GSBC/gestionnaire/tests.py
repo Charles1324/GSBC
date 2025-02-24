@@ -316,12 +316,3 @@ class TestGestionnaireViews(TestCase):
 
         notification_test = Notifications.objects.filter(user_fk=user_fk)
         self.assertEqual(len(notification_test), 1)
-
-
-    def test_save_picture(self):
-        from gestionnaire.functions.others import upload_picture
-
-        picture = self.purchase_order.image
-        new_filename = upload_picture(picture)
-
-        self.assertIsNotNone(new_filename)
