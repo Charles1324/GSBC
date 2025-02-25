@@ -12,7 +12,7 @@ from .models import *
 
 from gestionnaire.functions.update import update_purchase_order
 from gestionnaire.functions.create import create_purchase_order
-from gestionnaire.functions.others import calcul_total
+from gestionnaire.functions.others import calcul_total, pagination
 
 from datetime import datetime, timedelta
 from random import random
@@ -34,8 +34,6 @@ PAGE_SIZE = 13
 # This view is for show all assign purchase order
 @login_required
 def show_all_personnal_purchase_order(request, customer=None):
-    page_number = request.GET.get("page", 1)
-
     try:
         my_user = request.user
     except:
@@ -50,8 +48,7 @@ def show_all_personnal_purchase_order(request, customer=None):
     if len(base_query) == 0:
         return redirect("home_all_purchase_order")
 
-    paginator = Paginator(base_query, PAGE_SIZE)
-    page_obj = paginator.get_page(page_number)
+    page_obj = pagination(base_query, request)
 
     data = {"page_obj" : page_obj, "customer" : customer}
     return render(request, "gestionnaire/index.html", data)
@@ -60,15 +57,12 @@ def show_all_personnal_purchase_order(request, customer=None):
 # This view show all purchase order. (Show a basic information about a purchase order)
 @login_required
 def show_all_purchase_order(request, customer=None):
-    page_number = request.GET.get("page", 1)
-
     base_query = PurchaseOrder.objects.all().exclude(state_fk=ORDER_CANCEL_FK).exclude(state_fk=ORDER_FINISH_FK).order_by("-order_id")
 
     if customer != None:
         base_query = base_query.filter(customer__icontains=customer)
 
-    paginator = Paginator(base_query, PAGE_SIZE)
-    page_obj = paginator.get_page(page_number)
+    page_obj = pagination(base_query, request)
 
     data = {"page_obj" : page_obj, "customer" : customer, "show_all_order" : True}
     return render(request, "gestionnaire/index.html", data)
@@ -99,8 +93,6 @@ def search_customer(request):
 # Take 1 argument (1- customer for search. this is not necessary)
 @login_required
 def show_all_cancel_purchase_order(request, customer=None):
-    page_number = request.GET.get("page", 1)
-
     show_cancel_order = True
     show_finish_order = False
 
@@ -109,8 +101,7 @@ def show_all_cancel_purchase_order(request, customer=None):
     if customer != None:
         base_query = base_query.filter(customer__icontains=customer)
 
-    paginator = Paginator(base_query, PAGE_SIZE)
-    page_obj = paginator.get_page(page_number)
+    page_obj = pagination(base_query, request)
 
     data = {"page_obj" : page_obj, "show_cancel_order" : show_cancel_order, "show_finish_order" : show_finish_order}
 
@@ -121,11 +112,6 @@ def show_all_cancel_purchase_order(request, customer=None):
 # Take 1 argument (1- customer for search. this is not necessary)
 @login_required
 def show_all_finish_purchase_order(request, customer=None):
-    print("---------------------------------")
-    print("Page GET parameter:", request.GET.get("page", 1))
-    print("---------------------------------")
-    page_number = request.GET.get("page", 1)
-
     show_cancel_order = False
     show_finish_order = True
 
@@ -134,15 +120,7 @@ def show_all_finish_purchase_order(request, customer=None):
     if customer != None:
         base_query = base_query.filter(customer__icontains=customer)
 
-    paginator = Paginator(base_query, PAGE_SIZE)
-    page_obj = paginator.get_page(int(page_number))
-
-    print("---------------------------------")
-    print("Total objects:", base_query.count())
-    print("Requested page:", page_number)
-    print("Page obj number:", page_obj.number)
-    print("Objects on page:", list(page_obj.object_list))
-    print("---------------------------------")
+    page_obj = pagination(base_query, request)
     
     data = {"page_obj" : page_obj, "show_cancel_order" : show_cancel_order, "show_finish_order" : show_finish_order}
 

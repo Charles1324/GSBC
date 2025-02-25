@@ -1,8 +1,11 @@
-from gestionnaire.models import Notifications, PurchaseOrder
-from datetime import datetime
+from django.core.paginator import Paginator
 from django.conf import settings
+from datetime import datetime
+
 import uuid
 import os
+
+from gestionnaire.models import Notifications, PurchaseOrder
 
 # This fonction is use for verifi is a format of price is good and return a price in float format, otherwise the value return y a function is "0".
 # Take 1 argument (1- one price).
@@ -76,3 +79,14 @@ def send_notification(my_user, user, purchase_id, message):
         is_read = False,
         created_at = datetime.now(),
     )
+
+
+def pagination(base_query, request):
+    PAGE_SIZE = 13
+    page_number = request.GET.get("page", 1)
+
+    paginator = Paginator(base_query, PAGE_SIZE)
+    page_obj = paginator.get_page(page_number)
+    
+
+    return page_obj
