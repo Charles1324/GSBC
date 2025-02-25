@@ -2,7 +2,6 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
-from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import JsonResponse
 from django.conf import settings
@@ -447,8 +446,6 @@ def cancel_purchase_order_ajax(request):
         reason = request.POST.get("reason")
         show_all_order = request.POST.get("show_all_order")
 
-        page_number = request.POST.get("current_page")
-
         try:
             purchase_order = PurchaseOrder.objects.get(order_id=purchase_id)
         except:
@@ -483,8 +480,7 @@ def cancel_purchase_order_ajax(request):
         else:
             base_query = PurchaseOrder.objects.all().exclude(state_fk=order_cancel_fk).exclude(state_fk=order_finish_fk).order_by("-order_id").filter(made_by_fk=my_user.id)
         
-        paginator = Paginator(base_query, PAGE_SIZE)
-        page_obj = paginator.get_page(page_number)
+        page_obj = pagination(base_query, request)
 
         orders_data = []
         for order in page_obj:
