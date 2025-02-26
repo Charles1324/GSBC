@@ -603,6 +603,7 @@ def delete_notification_ajax(request):
                 "order_fk" : notif.order_fk,
                 "message" : notif.message,
                 "is_read" : "bg-info" if notif.is_read == False else "",
+                "created_at" : notif.created_at,
             })
 
         return JsonResponse({
