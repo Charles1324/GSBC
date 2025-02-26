@@ -159,8 +159,8 @@ def compress_image(image_name):
                 new_height = int(im.height / 5)
             
             im_resized = im.resize((new_width, new_height))
-            im_resized.save(f"static/media/{image_name}", quality=72)
-                
+            output_path = os.path.join(settings.MEDIA_ROOT, image_name)  # Utilise MEDIA_ROOT
+            im_resized.save(output_path, quality=72)                
 
         except Image.DecompressionBombError:
             print("*************************************************************************************************")
