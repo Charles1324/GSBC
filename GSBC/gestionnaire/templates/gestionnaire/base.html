@@ -53,7 +53,7 @@
                                     <div class="dropdown-item d-flex align-items-center {% if notif.is_read == 0 %}bg-info{% endif %} p-0">
                                         <p id="notif_id" hidden>{{ notif.notif_id }}</p>
                                         <a class="dropdown-item d-flex justify-content-center flex-column {% if notif.is_read == 0 %}bg-info{% endif %}" style="height: 50px; padding: 0;"  href="/viewpurchaseorder/{{ notif.order_fk }}">
-                                            <p class="mb-0" style="display: block; width: 275px; white-space: wrap; font-weight: 500;">{{ notif.message }}</p>
+                                            <p class="mb-0" style="display: block; width: 325px; white-space: wrap; font-weight: 500;">{{ notif.message }}</p>
                                             <p class="mb-0" style="font-size: small;">{{ notif.created_at }}</p>
                                         </a>
                                         <i id="delete_notif" class="btn btn-danger px-1 text-light bi bi-x ms-2"></i>
