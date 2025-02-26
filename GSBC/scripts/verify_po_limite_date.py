@@ -30,22 +30,39 @@ except Exception as e:
     print(f"Error connecting to MySQL: {e}", flush=True)
     conn = None
 
-query = """
+QUERY_SELECT_PO = """
 SELECT po.* 
 FROM purchase_order po
 JOIN state s ON po.state_fk = s.state_id
-WHERE s.is_cancel_order != %s 
-AND s.is_finish_order != %s;
+WHERE s.is_cancel_order != 1 
+AND s.is_finish_order != 1;
 """
 
-cur.execute(query, (1, 1))
+QUERY_ADD = """
+INSERT INTO notifications (user_fk, order_fk, message, is_read, created_at) VALUES (%s, %s, %s, %s, %s);
+"""
 
-purchase_orders = cur.fetchall()
-purchase_orders_to_alert = []
+MESSAGE = "La date limite de la commande de {} approche."
 
-actual_date = datetime.now().date()
+try:
+    cur.execute(QUERY_SELECT_PO)
 
-for order in purchase_orders:
-    test = order[6] - actual_date
-    if order[6] <= actual_date:
-        print("CRÉATION D'UNE NOTIFICATION")
+    purchase_orders = cur.fetchall()
+    purchase_orders_to_alert = []
+
+    actual_date = datetime.now().date()
+
+    for order in purchase_orders:
+        test = order[6] - actual_date
+        if order[6] <= actual_date:
+            print(order[17])
+            print(order)
+            # cur.execute(QUERY_ADD, (order[17], order[0], "", 0, datetime.now()))
+            break
+
+    conn.commit()
+except Error as e:
+    print(f"Error: {e}", flush=True)
+finally:
+    cur.close()
+    conn.close()
