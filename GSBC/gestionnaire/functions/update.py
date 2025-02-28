@@ -16,7 +16,7 @@ def update_purchase_order(data, purchase_id):
                 send_notification(data["my_user"], user, purchase_id, "modif")
     
     if data["purchase_order"]["made_by"] != None and data["purchase_order"]["made_by"] != purchase_order.made_by_fk:
-        if data["my_user"] != data["purchase_order"]["made_by"]:
+        if data["my_user"].id != data["purchase_order"]["made_by"].id:
             user = data["purchase_order"]["made_by"].id
             send_notification(data["my_user"], user, purchase_id, "assign")
 
