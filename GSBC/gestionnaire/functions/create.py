@@ -1,5 +1,5 @@
 from ..models import OrderDescription, Kind, PurchaseOrder, FinalVerifications
-from .others import verifie_prices, convert_to_datetime
+from .others import verifie_prices, convert_to_datetime, upload_picture, compress_image
 
 
 # This fonction create a purchase order after the verification.
@@ -8,6 +8,14 @@ def create_purchase_order(data):
     kind = Kind.objects.filter(name=data["purchase_order"]["kind"]).first()
     purchase_order = data["purchase_order"]
     all_checked_verification = data["all_checked_verifications"]
+
+    if data["images"] != "":
+        image_one = upload_picture(data["images"][0])
+        image_two = upload_picture(data["images"][1])
+        image_three = upload_picture(data["images"][2])
+        compress_image(image_one)
+        compress_image(image_two)
+        compress_image(image_three)
 
     new_purchase_order = PurchaseOrder.objects.create(
         state_fk = purchase_order["state_fk"],
@@ -32,9 +40,9 @@ def create_purchase_order(data):
         total = purchase_order["total"],
         advised_by_fk = purchase_order["advised_by"],
         advised_date = convert_to_datetime(purchase_order["advised_date"]),
-        image_one = data["images"][0] if data["images"] != "" else "",
-        image_two = data["images"][1] if data["images"] != "" else "",
-        image_three = data["images"][2] if data["images"] != "" else "",
+        image_one = image_one,
+        image_two = image_two,
+        image_three = image_three,
         is_invoice = False,
         is_open = False,
     )
