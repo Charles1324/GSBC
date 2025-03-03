@@ -9,6 +9,10 @@ def create_purchase_order(data):
     purchase_order = data["purchase_order"]
     all_checked_verification = data["all_checked_verifications"]
 
+    image_one = None
+    image_two = None
+    image_three = None
+
     if data["images"] != "":
         image_one = upload_picture(data["images"][0])
         image_two = upload_picture(data["images"][1])
