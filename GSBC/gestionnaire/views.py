@@ -39,6 +39,7 @@ def show_all_personnal_purchase_order(request, customer=None):
         my_user = "*** Error ***"
         messages.error(request, "Une erreur est survenur lors du chargement de cette page.")
 
+
     base_query = PurchaseOrder.objects.all().exclude(state_fk=ORDER_CANCEL_FK).exclude(state_fk=ORDER_FINISH_FK).order_by("-order_id").filter(made_by_fk=my_user.id)
 
     if customer != None:

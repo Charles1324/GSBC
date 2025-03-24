@@ -31,7 +31,7 @@ environ.Env.read_env(env_file=str(BASE_DIR / "GSBC" / ".env"))
 SECRET_KEY = env("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env.bool("DEBUG")
 
 ALLOWED_HOSTS = [env("ALLOWED_HOSTS")]
 
