@@ -436,12 +436,13 @@
             price.textContent = priceTotal.toFixed(2) + " $";
         });
 
-        function preventString() {
-            const regex = /[0-9.]+/;
-            if (!regex.test(event.key) && event.key != "Backspace" && event.key != "Delete") {
-                event.preventDefault();
-            }
-        }
+        // function preventString() {
+        //     const regex = /[0-9.\-]+/;
+        //     console.log("123")
+        //     if (!regex.test(event.key) && event.key != "Backspace" && event.key != "Delete") {
+        //         event.preventDefault();
+        //     }
+        // }
 
         document.getElementById('addTextarea').addEventListener('click', function() {
             let container = document.getElementById('descriptonContainer');
