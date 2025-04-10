@@ -149,7 +149,7 @@
         <hr class="border border-dark opacity-75">
     
         <div class="d-flex justify-content-between align-items-center">
-            <div class="d-flex">
+            <div class="d-flex align-items-center w-50">
                 {% if purchase_order.deposit != "" %}
                 <div title="Prendre note que l'acompte n'est pas déduit du total afficher.">
                     <p class="mb-0">Acompte : {{ purchase_order.deposit|floatformat:2 }}</p>
@@ -158,8 +158,8 @@
     
                 {% if purchase_order.invoice_number != "" %}
                 <h6 class="mb-0 mx-2">|</h6>
-                <div>
-                    <p class="mb-0">NO facture : {{ purchase_order.invoice_number }}</p>
+                <div class="border border-warning border-3 px-2 py-2 d-flex align-items-center justify-content-between">
+                    <p class="mb-0">NO facture : {% if purchase_order.invoice_number == "None" %}____________{% else %}{{ purchase_order.invoice_number }}{% endif %}</p>
                 </div>
                 {% endif %}
             </div>
