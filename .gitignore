@@ -160,3 +160,5 @@ GSBC/setting/__pycache__/
 GSBC/GSBC/__pycache__/
 GSBC/gestionnaire/functions/__pycache__/
 GSBC/gestionnaire/__pycache__/
+__pycache__/
+*.pyc
